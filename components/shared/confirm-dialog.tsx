@@ -17,7 +17,6 @@ export function ConfirmDialog({
   title,
   description,
   actionLabel = "Confirm",
-  cancelLabel = "Cancel",
   pending = false,
   error,
   onConfirm,
@@ -27,7 +26,6 @@ export function ConfirmDialog({
   title: string;
   description: string;
   actionLabel?: string;
-  cancelLabel?: string;
   pending?: boolean;
   error?: string | null;
   onConfirm: () => void | Promise<void>;
@@ -54,13 +52,6 @@ export function ConfirmDialog({
           </p>
         )}
         <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={pending}
-            onClick={() => onOpenChange(false)}
-          >
-            {cancelLabel}
-          </Button>
           <Button
             variant="destructive"
             className="text-foreground"

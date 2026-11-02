@@ -1,8 +1,15 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useMutation } from "convex/react";
-import {Check,ChevronsUpDown,Home,KeyRound,Loader2,Plus} from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  Home,
+  KeyRound,
+  Loader2,
+  Plus,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { api } from "@/convex/_generated/api";
@@ -21,55 +28,33 @@ import { useHousehold } from "@/lib/household-context";
 import { cn } from "@/lib/utils";
 import { householdOnboardingSchema, inviteCodeSchema } from "@/lib/validations";
 
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+
 type DialogMode = "create" | "join" | null;
 
-export function HouseholdSwitcher({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
+export function HouseholdSwitcher({
+  className,
+  onNavigate,
+}: {
+  className?: string;
+  onNavigate?: () => void;
+}) {
   const router = useRouter();
   const createHousehold = useMutation(api.households.createHousehold);
   const joinHousehold = useMutation(api.households.joinHousehold);
-  const {
-    household,
-    membership,
-    householdOptions,
-    setActiveHouseholdId,
-  } = useHousehold();
+  const { household, membership, householdOptions, setActiveHouseholdId } =
+    useHousehold();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [householdName, setHouseholdName] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [pending, setPending] = useState<DialogMode>(null);
   const [error, setError] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!menuOpen) {
-      return;
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
-
   function handleSelectHousehold(householdId: Id<"households">) {
     if (householdId === household?._id) {
       return;
@@ -119,7 +104,9 @@ export function HouseholdSwitcher({ className, onNavigate }: { className?: strin
       onNavigate?.();
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Could not create household.",
+        caught instanceof Error
+          ? caught.message
+          : "Could not create household.",
       );
     } finally {
       setPending(null);
@@ -163,15 +150,18 @@ export function HouseholdSwitcher({ className, onNavigate }: { className?: strin
 
   return (
     <>
-      <div ref={menuRef} className="relative">
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger asChild>
           <Button
             type="button"
             variant="ghost"
             animated={false}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-            className={cn("h-10 max-w-[220px] justify-start gap-2 rounded-2xl px-2 sm:max-w-[280px]", className)}
+            className={cn(
+              "h-10 max-w-[220px] justify-start gap-2 rounded-2xl px-2 sm:max-w-[280px]",
+              className,
+            )}
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-2xl bg-muted text-foreground">
               <Home className="size-4" />
@@ -186,64 +176,57 @@ export function HouseholdSwitcher({ className, onNavigate }: { className?: strin
             </span>
             <ChevronsUpDown className="ml-auto size-4 shrink-0 text-foreground/42" />
           </Button>
-
-        {menuOpen && (
-          <div
-            role="menu"
-            className="absolute left-0 top-full z-50 mt-2 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 rounded-2xl bg-popover p-1 text-sm text-popover-foreground ring-1 ring-foreground/10 [box-shadow:var(--shadow-elevated)] animate-in fade-in-0 zoom-in-95 slide-in-from-top-1"
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          sideOffset={8}
+          className="w-72 rounded-2xl"
+        >
+          <p className="px-1.5 py-1 text-xs font-medium text-muted-foreground">
+            Households
+          </p>
+          {householdOptions.map((option) => (
+            <DropdownMenuItem
+              key={option.household._id}
+              onClick={() => handleSelectHousehold(option.household._id)}
+              className={cn(
+                "flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left text-sm outline-none transition-colors hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent",
+                option.household._id === household._id && "text-foreground",
+              )}
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                <Home className="size-3.5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-medium">
+                  {option.household.name}
+                </span>
+                <span className="block text-xs capitalize text-muted-foreground">
+                  {option.membership.role}
+                </span>
+              </span>
+              {option.household._id === household._id && (
+                <Check className="ml-auto size-4 text-foreground/70" />
+              )}
+            </DropdownMenuItem>
+          ))}
+          <div className="-mx-1 my-1 h-px bg-border" />
+          <DropdownMenuItem
+            onClick={() => openDialog("create")}
+            className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-sm outline-none transition-colors hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent"
           >
-            <p className="px-1.5 py-1 text-xs font-medium text-muted-foreground">
-              Households
-            </p>
-            {householdOptions.map((option) => (
-              <button
-                type="button"
-                role="menuitem"
-                key={option.household._id}
-                onClick={() => handleSelectHousehold(option.household._id)}
-                className={cn(
-                  "flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left text-sm outline-none transition-colors hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent",
-                  option.household._id === household._id && "text-foreground",
-                )}
-              >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
-                  <Home className="size-3.5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">
-                    {option.household.name}
-                  </span>
-                  <span className="block text-xs capitalize text-muted-foreground">
-                    {option.membership.role}
-                  </span>
-                </span>
-                {option.household._id === household._id && (
-                  <Check className="ml-auto size-4 text-foreground/70" />
-                )}
-              </button>
-            ))}
-            <div className="-mx-1 my-1 h-px bg-border" />
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => openDialog("create")}
-              className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-sm outline-none transition-colors hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent"
-            >
-              <Plus className="size-4" />
-              Create household
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => openDialog("join")}
-              className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-sm outline-none transition-colors hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent"
-            >
-              <KeyRound className="size-4" />
-              Join household
-            </button>
-          </div>
-        )}
-      </div>
+            <Plus className="size-4" />
+            Create household
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => openDialog("join")}
+            className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-sm outline-none transition-colors hover:bg-accent/10 hover:text-accent focus-visible:bg-accent/10 focus-visible:text-accent"
+          >
+            <KeyRound className="size-4" />
+            Join household
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Dialog open={dialogMode !== null} onOpenChange={closeDialog}>
         <DialogContent className="sm:max-w-md">
@@ -274,7 +257,9 @@ export function HouseholdSwitcher({ className, onNavigate }: { className?: strin
               </div>
               <InlineError message={error} />
               <Button type="submit" disabled={pending !== null}>
-                {pending === "create" && <Loader2 className="size-4 animate-spin" />}
+                {pending === "create" && (
+                  <Loader2 className="size-4 animate-spin" />
+                )}
                 Create household
               </Button>
             </form>
@@ -297,7 +282,9 @@ export function HouseholdSwitcher({ className, onNavigate }: { className?: strin
               </div>
               <InlineError message={error} />
               <Button type="submit" disabled={pending !== null}>
-                {pending === "join" && <Loader2 className="size-4 animate-spin" />}
+                {pending === "join" && (
+                  <Loader2 className="size-4 animate-spin" />
+                )}
                 Join household
               </Button>
             </form>

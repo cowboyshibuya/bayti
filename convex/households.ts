@@ -95,6 +95,17 @@ async function deleteHouseholdAppData(
   householdId: Id<"households">,
 ) {
   while (true) {
+    const profiles = await ctx.db
+      .query("profiles")
+      .withIndex("by_householdId_and_normalizedName", (q) =>
+        q.eq("householdId", householdId),
+      )
+      .take(DELETE_BATCH_SIZE);
+    if (!profiles.length) break;
+    await deleteRows(ctx, profiles);
+  }
+
+  while (true) {
     const messages = await ctx.db
       .query("stellaMessages")
       .withIndex("by_household", (q) => q.eq("householdId", householdId))

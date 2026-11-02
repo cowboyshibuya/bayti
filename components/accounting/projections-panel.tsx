@@ -1,7 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CalendarClock, ReceiptText, AlertTriangle } from "lucide-react";
+import { RecordPages } from "@/components/shared/record-pages";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
 
 import { useCurrencyFormatter } from "@/lib/use-currency-formatter";
 import { formatDate } from "@/lib/dates";
@@ -61,49 +69,54 @@ export function ProjectionsPanel({
             </div>
           </div>
 
-          <div className="mt-3 grid gap-2">
-            {month.upcomingBills.map((bill, bIndex) => (
-              <div
-                key={`${bill.title}-${bIndex}`}
-                className={cn(
-                  "flex items-center justify-between rounded-lg border px-3 py-2 text-sm",
-                  bill.isProjected
-                    ? "border-dashed border-muted bg-muted/20"
-                    : "bg-card",
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  {bill.isProjected ? (
-                    <AlertTriangle className="size-3.5 text-muted-foreground" />
-                  ) : (
-                    <ReceiptText className="size-3.5 text-muted-foreground" />
-                  )}
-                  <span
-                    className={cn(bill.isProjected && "text-muted-foreground")}
-                  >
-                    {bill.title}
-                  </span>
-                  {bill.isProjected && (
-                    <span className="rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
-                      Projected
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="inline-flex items-center gap-1 text-muted-foreground">
-                    <CalendarClock className="size-3" />
-                    {formatDate(bill.dueAt)}
-                  </span>
-                  {bill.amountExpected !== undefined ? (
-                    <span className="font-medium">
-                      {formatCurrency(bill.amountExpected, bill.currency)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
-                </div>
-              </div>
-            ))}
+          <div className="mt-3 grid min-w-0 gap-3">
+            <RecordPages
+              key={`${month.year}-${month.month}`}
+              items={month.upcomingBills}
+              date={(bill) => bill.dueAt}
+              defaultGroup
+            >
+              {(bills) => (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Bill</TableHead>
+                      <TableHead>Due date</TableHead>
+                      <TableHead>Forecast</TableHead>
+                      <TableHead>Amount</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {bills.map((bill, index) => (
+                      <TableRow key={`${bill.title}-${index}`}>
+                        <TableCell
+                          className={cn(
+                            "max-w-72 truncate font-medium",
+                            bill.isProjected && "text-muted-foreground",
+                          )}
+                        >
+                          {bill.title}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatDate(bill.dueAt)}
+                        </TableCell>
+                        <TableCell>
+                          {bill.isProjected ? "Projected" : "Scheduled"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {bill.amountExpected === undefined
+                            ? "—"
+                            : formatCurrency(
+                                bill.amountExpected,
+                                bill.currency,
+                              )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </RecordPages>
           </div>
         </motion.div>
       ))}

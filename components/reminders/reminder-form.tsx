@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import { EntityForm, useSavedForm } from "@/components/shared/entity-form";
 
 import { FormEvent, useMemo, useState } from "react";
@@ -7,7 +9,6 @@ import { Loader2 } from "lucide-react";
 
 import { Doc, Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -112,7 +113,11 @@ export function ReminderForm({
     <EntityForm onSubmit={handleSubmit} pending={pending} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="reminder-title">Title</Label>
-        <Input
+        <SuggestedInput
+          kind="reminder"
+          onSelect={(s) => {
+            setTitle(s.title);
+          }}
           id="reminder-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}

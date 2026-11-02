@@ -438,31 +438,17 @@ export default function AccountingPage() {
                     )}{" "}
                     detail
                   </h3>
-                  <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                  <div className="mt-4 grid min-w-0 gap-6">
                     <div>
                       <p className="text-xs font-medium text-muted-foreground">
                         Bills
                       </p>
-                      <div className="mt-2 grid gap-2">
-                        {monthlyReport.bills.length === 0 && (
-                          <p className="text-sm text-muted-foreground">
-                            No bills this month.
-                          </p>
-                        )}
-                        {monthlyReport.bills.map((bill) => (
-                          <div
-                            key={bill._id}
-                            className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
-                          >
-                            <span>{bill.title}</span>
-                            <span className="font-medium">
-                              {formatCurrency(
-                                bill.amountExpected ?? 0,
-                                bill.currency,
-                              )}
-                            </span>
-                          </div>
-                        ))}
+                      <div className="mt-2">
+                        <BillList
+                          bills={monthlyReport.bills}
+                          members={members}
+                          emptyTitle="No bills this month"
+                        />
                       </div>
                       <div className="mt-3 flex items-center justify-between border-t pt-2 text-sm">
                         <span className="text-muted-foreground">Expected</span>
@@ -484,23 +470,11 @@ export default function AccountingPage() {
                       <p className="text-xs font-medium text-muted-foreground">
                         Expenses
                       </p>
-                      <div className="mt-2 grid gap-2">
-                        {monthlyReport.expenses.length === 0 && (
-                          <p className="text-sm text-muted-foreground">
-                            No expenses this month.
-                          </p>
-                        )}
-                        {monthlyReport.expenses.map((expense) => (
-                          <div
-                            key={expense._id}
-                            className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
-                          >
-                            <span>{expense.title}</span>
-                            <span className="font-medium">
-                              {formatCurrency(expense.amount, expense.currency)}
-                            </span>
-                          </div>
-                        ))}
+                      <div className="mt-2">
+                        <ExpenseList
+                          expenses={monthlyReport.expenses}
+                          emptyTitle="No expenses this month"
+                        />
                       </div>
                       <div className="mt-3 flex items-center justify-between border-t pt-2 text-sm">
                         <span className="text-muted-foreground">Total</span>

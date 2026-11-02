@@ -96,7 +96,7 @@ export function EntityForm({
           </span>
         )}
       </div>
-      <div className="z-10 flex shrink-0 flex-wrap items-center justify-end gap-3 border-t bg-popover pt-4 [&_button]:min-h-11 sm:[&_button]:min-h-10">
+      <div className="z-10 flex shrink-0 flex-wrap items-center justify-end gap-3 border-t bg-popover pt-4 [&_button]:shadow-none [&_button]:min-h-11 sm:[&_button]:min-h-10">
         {dialog?.deleteAction && (
           <Button
             type="button"
@@ -106,16 +106,6 @@ export function EntityForm({
             onClick={dialog.deleteAction}
           >
             Delete
-          </Button>
-        )}
-        {dialog && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={dialog.cancel}
-          >
-            Cancel
           </Button>
         )}
         {action}

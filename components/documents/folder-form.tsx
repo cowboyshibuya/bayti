@@ -1,12 +1,13 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import { EntityForm, useSavedForm } from "@/components/shared/entity-form";
 
 import { useState } from "react";
 
 import { Doc } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -59,7 +60,11 @@ export function FolderForm({
     <EntityForm onSubmit={handleSubmit} pending={submitting} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="folder-name">Name</Label>
-        <Input
+        <SuggestedInput
+          kind="folder"
+          onSelect={(s) => {
+            setName(s.title);
+          }}
           id="folder-name"
           value={name}
           onChange={(event) => setName(event.target.value)}

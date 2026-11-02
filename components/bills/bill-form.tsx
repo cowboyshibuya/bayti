@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import {
   EntityForm,
   useSavedForm,
@@ -207,7 +209,12 @@ export function BillForm({
     <EntityForm onSubmit={handleSubmit} pending={pending} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="bill-title">Title</Label>
-        <Input
+        <SuggestedInput
+          kind="bill"
+          onSelect={(s) => {
+            setTitle(s.title);
+            if (s.profile) setProvider(s.profile);
+          }}
           id="bill-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -374,6 +381,22 @@ export function BillForm({
         )}
       </div>
 
+      <div className="grid gap-2">
+        <Label htmlFor="bill-provider">Provider</Label>
+        <SuggestedInput
+          kind="bill"
+          profile
+          defaultTitle={title}
+          onSelect={(s) => {
+            setProvider(s.title);
+          }}
+          id="bill-provider"
+          value={provider}
+          onChange={(event) => setProvider(event.target.value)}
+          placeholder="e.g. EDF, Vodafone, Insurance Co."
+        />
+      </div>
+
       <OptionalFields>
         <div className="grid gap-2">
           <Label htmlFor="bill-description">Description</Label>
@@ -383,15 +406,6 @@ export function BillForm({
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Add details, account numbers, or notes."
             rows={2}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="bill-provider">Provider</Label>
-          <Input
-            id="bill-provider"
-            value={provider}
-            onChange={(event) => setProvider(event.target.value)}
-            placeholder="e.g. EDF, Vodafone, Insurance Co."
           />
         </div>
       </OptionalFields>

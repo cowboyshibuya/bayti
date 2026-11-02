@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordPages } from "@/components/shared/record-pages";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { motion } from "framer-motion";
@@ -170,6 +171,17 @@ export function DocumentsClient() {
   const [folderFilter, setFolderFilter] = useState<string>(allFoldersValue);
   const [typeFilter, setTypeFilter] = useState<DocumentType | "all">("all");
   const [sort, setSort] = useState<SortValue>("issued");
+  const documentView = JSON.stringify([
+    householdId,
+    query,
+    from,
+    to,
+    folderFilter,
+    typeFilter,
+    sort,
+  ]);
+  const [groupDocuments, setGroupDocuments] = useState(true);
+  const [pagination, setPagination] = useState({ page: 1, size: 20, view: "" });
   const [documentDialogOpen, setDocumentDialogOpen] = useState(false);
   const [folderDialogOpen, setFolderDialogOpen] = useState(false);
   const [editingDocument, setEditingDocument] =
@@ -187,8 +199,8 @@ export function DocumentsClient() {
     api.documentFolders.list,
     householdId ? { householdId } : "skip",
   );
-  const documents = useQuery(
-    api.documents.list,
+  const documentPage = useQuery(
+    api.documents.page,
     householdId
       ? {
           householdId,
@@ -200,13 +212,16 @@ export function DocumentsClient() {
                 : (folderFilter as Id<"documentFolders">),
           documentType: typeFilter,
           query,
-          limit: 250,
+          pageNumber: pagination.view === documentView ? pagination.page : 1,
+          pageSize: pagination.size,
           sort,
           issuedFrom: from ? new Date(`${from}T00:00`).getTime() : undefined,
           issuedTo: to ? new Date(`${to}T23:59:59.999`).getTime() : undefined,
         }
       : "skip",
   );
+
+  const documents = documentPage?.documents;
 
   const generateUploadUrl = useMutation(api.documents.generateUploadUrl);
   const createDocument = useMutation(api.documents.create);
@@ -226,18 +241,16 @@ export function DocumentsClient() {
     () => sortDocuments((documents ?? []) as DocumentRow[], sort),
     [documents, sort],
   );
-  const recentDocuments = sortedDocuments.slice(0, 4);
-  const totalSize = sortedDocuments.reduce(
-    (total, row) => total + (row.document.sizeBytes ?? 0),
-    0,
-  );
-  const expiringCount = sortedDocuments.filter((row) => {
-    if (!row.document.expiresAt) return false;
-    const days = (row.document.expiresAt - nowTime) / (1000 * 60 * 60 * 24);
-    return days <= 45;
-  }).length;
+  const recentDocuments = documentPage?.recentDocuments ?? [];
+  const totalSize = documentPage?.totalSize ?? 0;
+  const expiringCount = documentPage?.expiringCount ?? 0;
 
-  if (!householdId || foldersResult === undefined || documents === undefined) {
+  if (
+    !householdId ||
+    foldersResult === undefined ||
+    documents === undefined ||
+    documentPage === undefined
+  ) {
     return <LoadingState label="Loading documents" />;
   }
 
@@ -457,7 +470,7 @@ export function DocumentsClient() {
       </div>
 
       <p role="status" className="text-sm text-muted-foreground">
-        {sortedDocuments.length} results
+        {documentPage.total} results
         {query ||
         from ||
         to ||
@@ -475,9 +488,7 @@ export function DocumentsClient() {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4 [box-shadow:var(--shadow-card)]">
           <p className="text-xs text-muted-foreground">Documents</p>
-          <p className="mt-1 text-2xl font-semibold">
-            {sortedDocuments.length}
-          </p>
+          <p className="mt-1 text-2xl font-semibold">{documentPage.total}</p>
         </div>
         <div className="rounded-xl border bg-card p-4 [box-shadow:var(--shadow-card)]">
           <p className="text-xs text-muted-foreground">Stored files</p>
@@ -714,250 +725,277 @@ export function DocumentsClient() {
 
       <section className="grid gap-3">
         <h2 className="text-sm font-semibold">All files</h2>
-        {sortedDocuments.length === 0 ? (
-          <EmptyState
-            icon={Upload}
-            title="No documents found"
-            description="Upload a file or save a document record to start the shared family library."
-          />
-        ) : (
-          <>
-            <div className="grid min-w-0 gap-3 sm:hidden">
-              {sortedDocuments.map((row) => (
-                <div
-                  key={row.document._id}
-                  className="min-w-0 rounded-xl border bg-card p-4"
-                >
-                  <button
-                    type="button"
-                    className="w-full min-w-0 text-left focus-visible:outline-2"
-                    aria-label={`${canEdit ? "Edit" : "View"} ${row.document.title}`}
-                    onClick={() => {
-                      if (canEdit) setEditingDocument(row.document);
-                      else if (row.fileUrl)
-                        window.open(
-                          row.fileUrl,
-                          "_blank",
-                          "noopener,noreferrer",
-                        );
-                    }}
-                  >
-                    <span className="block break-words font-semibold">
-                      {row.document.title}
-                    </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">
-                      {toTitleLabel(row.document.documentType)} · Issued{" "}
-                      {formatDate(row.document.issuedAt)}
-                    </span>
-                  </button>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant={expiryVariant(row.document.expiresAt, nowTime)}
+        <RecordPages
+          key={`${householdId}:${query}:${from}:${to}:${folderFilter}:${typeFilter}:${sort}`}
+          items={sortedDocuments}
+          grouped={groupDocuments}
+          onGroupChange={setGroupDocuments}
+          totalItems={documentPage.total}
+          currentPage={documentPage.currentPage}
+          pageSize={pagination.size}
+          onPageChange={(page) =>
+            setPagination({ ...pagination, page, view: documentView })
+          }
+          onPageSizeChange={(size) =>
+            setPagination({ page: 1, size, view: documentView })
+          }
+          date={(row) => row.document.issuedAt}
+          defaultGroup
+        >
+          {(visibleDocuments) =>
+            visibleDocuments.length === 0 ? (
+              <EmptyState
+                icon={Upload}
+                title="No documents found"
+                description="Upload a file or save a document record to start the shared family library."
+              />
+            ) : (
+              <>
+                <div className="grid min-w-0 gap-3 sm:hidden">
+                  {visibleDocuments.map((row) => (
+                    <div
+                      key={row.document._id}
+                      className="min-w-0 rounded-xl border bg-card p-4"
                     >
-                      Expires {formatDate(row.document.expiresAt)}
-                    </Badge>
-                    {row.document.amount !== undefined && (
-                      <span className="ml-auto text-sm font-semibold tabular-nums">
-                        {formatCurrency(
-                          row.document.amount,
-                          row.document.currency ?? "EUR",
+                      <button
+                        type="button"
+                        className="w-full min-w-0 text-left focus-visible:outline-2"
+                        aria-label={`${canEdit ? "Edit" : "View"} ${row.document.title}`}
+                        onClick={() => {
+                          if (canEdit) setEditingDocument(row.document);
+                          else if (row.fileUrl)
+                            window.open(
+                              row.fileUrl,
+                              "_blank",
+                              "noopener,noreferrer",
+                            );
+                        }}
+                      >
+                        <span className="block break-words font-semibold">
+                          {row.document.title}
+                        </span>
+                        <span className="mt-1 block text-sm text-muted-foreground">
+                          {toTitleLabel(row.document.documentType)} · Issued{" "}
+                          {formatDate(row.document.issuedAt)}
+                        </span>
+                      </button>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant={expiryVariant(
+                            row.document.expiresAt,
+                            nowTime,
+                          )}
+                        >
+                          Expires {formatDate(row.document.expiresAt)}
+                        </Badge>
+                        {row.document.amount !== undefined && (
+                          <span className="ml-auto text-sm font-semibold tabular-nums">
+                            {formatCurrency(
+                              row.document.amount,
+                              row.document.currency ?? "EUR",
+                            )}
+                          </span>
                         )}
-                      </span>
-                    )}
-                    {row.fileUrl && (
-                      <a
-                        href={row.fileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-lg px-2 py-2 text-sm font-medium underline"
-                      >
-                        Open file
-                      </a>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setDocumentToDelete(row.document)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
+                        {row.fileUrl && (
+                          <a
+                            href={row.fileUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded-lg px-2 py-2 text-sm font-medium underline"
+                          >
+                            Open file
+                          </a>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDocumentToDelete(row.document)}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="hidden min-w-0 sm:block">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Folder</TableHead>
-                    <TableHead>Uploaded by</TableHead>
-                    <TableHead>Vendor</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Issued</TableHead>
-                    <TableHead>Expires</TableHead>
-                    <TableHead>Size</TableHead>
-                    <TableHead className="w-12" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sortedDocuments.map((row) => {
-                    const highlighted =
-                      highlightedDocumentId === row.document._id;
-                    const uploaderName =
-                      row.uploadedBy?.name ??
-                      row.uploadedBy?.email ??
-                      "Family member";
-                    return (
-                      <TableRow
-                        key={row.document._id}
-                        className={cn(highlighted && "bg-primary/5")}
-                      >
-                        <TableCell>
-                          <div className="flex min-w-52 items-center gap-3">
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                              <FileText className="size-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <button
-                                type="button"
-                                className="max-w-full truncate text-left font-medium hover:underline focus-visible:outline-2"
-                                aria-label={`${canEdit ? "Edit" : "View"} ${row.document.title}`}
-                                onClick={() => {
-                                  if (canEdit) setEditingDocument(row.document);
-                                  else if (row.fileUrl)
-                                    window.open(
-                                      row.fileUrl,
-                                      "_blank",
-                                      "noopener,noreferrer",
-                                    );
-                                }}
-                              >
-                                {row.document.title}
-                              </button>
-                              <p className="truncate text-xs text-muted-foreground">
-                                {row.document.fileName ?? "Metadata only"}
-                              </p>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">
-                            {toTitleLabel(row.document.documentType)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{row.folder?.name ?? "Unfiled"}</TableCell>
-                        <TableCell>
-                          {/*<MemberDisplay
+                <div className="hidden min-w-0 sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Folder</TableHead>
+                        <TableHead>Uploaded by</TableHead>
+                        <TableHead>Vendor</TableHead>
+                        <TableHead>Amount</TableHead>
+                        <TableHead>Issued</TableHead>
+                        <TableHead>Expires</TableHead>
+                        <TableHead>Size</TableHead>
+                        <TableHead className="w-12" />
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {visibleDocuments.map((row) => {
+                        const highlighted =
+                          highlightedDocumentId === row.document._id;
+                        const uploaderName =
+                          row.uploadedBy?.name ??
+                          row.uploadedBy?.email ??
+                          "Family member";
+                        return (
+                          <TableRow
+                            key={row.document._id}
+                            className={cn(highlighted && "bg-primary/5")}
+                          >
+                            <TableCell>
+                              <div className="flex min-w-52 items-center gap-3">
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                                  <FileText className="size-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <button
+                                    type="button"
+                                    className="max-w-full truncate text-left font-medium hover:underline focus-visible:outline-2"
+                                    aria-label={`${canEdit ? "Edit" : "View"} ${row.document.title}`}
+                                    onClick={() => {
+                                      if (canEdit)
+                                        setEditingDocument(row.document);
+                                      else if (row.fileUrl)
+                                        window.open(
+                                          row.fileUrl,
+                                          "_blank",
+                                          "noopener,noreferrer",
+                                        );
+                                    }}
+                                  >
+                                    {row.document.title}
+                                  </button>
+                                  <p className="truncate text-xs text-muted-foreground">
+                                    {row.document.fileName ?? "Metadata only"}
+                                  </p>
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="secondary">
+                                {toTitleLabel(row.document.documentType)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              {row.folder?.name ?? "Unfiled"}
+                            </TableCell>
+                            <TableCell>
+                              {/*<MemberDisplay
                         member={member}
                         avatarClassName="size-6"
                         className="min-w-36"
                       />*/}
-                          <span className="flex min-w-36 items-center gap-2">
-                            <UserAvatar
-                              name={uploaderName}
-                              imageUrl={row.uploadedBy?.image}
-                              className="size-6"
-                            />
-                            <span className="truncate text-sm font-medium">
-                              {uploaderName}
-                            </span>
-                          </span>
-                        </TableCell>
-                        <TableCell>{row.document.vendor ?? "—"}</TableCell>
-                        <TableCell>
-                          {row.document.amount !== undefined
-                            ? formatCurrency(
-                                row.document.amount,
-                                row.document.currency,
-                              )
-                            : "—"}
-                        </TableCell>
-                        <TableCell>
-                          {formatDate(row.document.issuedAt)}
-                        </TableCell>
-                        <TableCell>
-                          {row.document.expiresAt ? (
-                            <Badge
-                              variant={expiryVariant(
-                                row.document.expiresAt,
-                                nowTime,
-                              )}
-                            >
-                              {formatDate(row.document.expiresAt)}
-                            </Badge>
-                          ) : (
-                            "—"
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {formatSize(row.document.sizeBytes)}
-                        </TableCell>
-                        <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                animated={false}
-                              >
-                                <MoreHorizontal className="size-4" />
-                                <span className="sr-only">
-                                  Document actions
+                              <span className="flex min-w-36 items-center gap-2">
+                                <UserAvatar
+                                  name={uploaderName}
+                                  imageUrl={row.uploadedBy?.image}
+                                  className="size-6"
+                                />
+                                <span className="truncate text-sm font-medium">
+                                  {uploaderName}
                                 </span>
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                disabled={!row.fileUrl}
-                                onClick={() =>
-                                  row.fileUrl &&
-                                  window.open(
-                                    row.fileUrl,
-                                    "_blank",
-                                    "noopener,noreferrer",
+                              </span>
+                            </TableCell>
+                            <TableCell>{row.document.vendor ?? "—"}</TableCell>
+                            <TableCell>
+                              {row.document.amount !== undefined
+                                ? formatCurrency(
+                                    row.document.amount,
+                                    row.document.currency,
                                   )
-                                }
-                              >
-                                <Download className="size-4" />
-                                Open file
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  if (canEdit) setEditingDocument(row.document);
-                                  else if (row.fileUrl)
-                                    window.open(
-                                      row.fileUrl,
-                                      "_blank",
-                                      "noopener,noreferrer",
-                                    );
-                                }}
-                              >
-                                <Edit2 className="size-4" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                variant="destructive"
-                                onClick={() => {
-                                  setError(null);
-                                  setDocumentToDelete(row.document);
-                                }}
-                              >
-                                <Trash2 className="size-4" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          </>
-        )}
+                                : "—"}
+                            </TableCell>
+                            <TableCell>
+                              {formatDate(row.document.issuedAt)}
+                            </TableCell>
+                            <TableCell>
+                              {row.document.expiresAt ? (
+                                <Badge
+                                  variant={expiryVariant(
+                                    row.document.expiresAt,
+                                    nowTime,
+                                  )}
+                                >
+                                  {formatDate(row.document.expiresAt)}
+                                </Badge>
+                              ) : (
+                                "—"
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {formatSize(row.document.sizeBytes)}
+                            </TableCell>
+                            <TableCell>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    animated={false}
+                                  >
+                                    <MoreHorizontal className="size-4" />
+                                    <span className="sr-only">
+                                      Document actions
+                                    </span>
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    disabled={!row.fileUrl}
+                                    onClick={() =>
+                                      row.fileUrl &&
+                                      window.open(
+                                        row.fileUrl,
+                                        "_blank",
+                                        "noopener,noreferrer",
+                                      )
+                                    }
+                                  >
+                                    <Download className="size-4" />
+                                    Open file
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => {
+                                      if (canEdit)
+                                        setEditingDocument(row.document);
+                                      else if (row.fileUrl)
+                                        window.open(
+                                          row.fileUrl,
+                                          "_blank",
+                                          "noopener,noreferrer",
+                                        );
+                                    }}
+                                  >
+                                    <Edit2 className="size-4" />
+                                    Edit
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => {
+                                      setError(null);
+                                      setDocumentToDelete(row.document);
+                                    }}
+                                  >
+                                    <Trash2 className="size-4" />
+                                    Delete
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
+            )
+          }
+        </RecordPages>
       </section>
 
       <Dialog

@@ -189,7 +189,7 @@ test("viewers cannot edit bills or expenses", async () => {
 });
 
 test("document filters and issued-date sorting apply before the result limit", async () => {
-  const { actor, householdId } = await setup();
+  const { actor, householdId, t, userId } = await setup();
   await actor.mutation(api.documents.create, {
     householdId,
     title: "Recent issued",
@@ -218,6 +218,39 @@ test("document filters and issued-date sorting apply before the result limit", a
       })
     ).map((row) => row.document.title),
   ).toEqual(["Recent issued"]);
+  await t.run(async (ctx) => {
+    for (let i = 0; i < 320; i++)
+      await ctx.db.insert("documents", {
+        householdId,
+        title: `Pagination marker ${i}`,
+        documentType: "policy",
+        issuedAt: i,
+        uploadedByUserId: userId,
+        createdAt: i,
+        updatedAt: i,
+      });
+  });
+  const page = await actor.query(api.documents.page, {
+    householdId,
+    documentType: "policy",
+    query: "marker",
+    pageNumber: 32,
+    pageSize: 10,
+  });
+  expect(page.total).toBe(320);
+  expect(page.documents).toHaveLength(10);
+  expect(page.documents.map((row) => row.document.title)).toEqual(
+    Array.from({ length: 10 }, (_, i) => `Pagination marker ${9 - i}`),
+  );
+  const clamped = await actor.query(api.documents.page, {
+    householdId,
+    documentType: "receipt",
+    pageNumber: 32,
+    pageSize: 10,
+  });
+  expect(clamped.currentPage).toBe(1);
+  expect(clamped.total).toBe(2);
+  expect(clamped.documents).toHaveLength(2);
 });
 
 test("event, shopping item, and reminder editors persist changes and clear optional values", async () => {

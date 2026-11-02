@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import { EntityForm, useSavedForm } from "@/components/shared/entity-form";
 
 import { useState } from "react";
@@ -58,7 +60,11 @@ export function ShoppingListForm({
     <EntityForm onSubmit={handleSubmit} pending={pending} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="list-name">List name</Label>
-        <Input
+        <SuggestedInput
+          kind="shoppingList"
+          onSelect={(s) => {
+            setName(s.title);
+          }}
           id="list-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -109,7 +115,13 @@ export function ShoppingItemInlineForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex gap-2">
-      <Input
+      <SuggestedInput
+        kind="shoppingItem"
+        onSelect={(s) => {
+          setName(s.title);
+          if (s.quantity) setQuantity(s.quantity);
+        }}
+        aria-label="Item name"
         value={name}
         onChange={(event) => setName(event.target.value)}
         placeholder="Add item..."
@@ -175,12 +187,31 @@ export function ShoppingItemEditForm({
           <Label htmlFor={`shopping-item-${field}`} className="capitalize">
             {field}
           </Label>
-          <Input
-            id={`shopping-item-${field}`}
-            value={values[field]}
-            required={field === "name"}
-            onChange={(e) => setValues({ ...values, [field]: e.target.value })}
-          />
+          {field === "name" ? (
+            <SuggestedInput
+              kind="shoppingItem"
+              id="shopping-item-name"
+              value={values.name}
+              required
+              onChange={(e) => setValues({ ...values, name: e.target.value })}
+              onSelect={(s) =>
+                setValues({
+                  ...values,
+                  name: s.title,
+                  category: s.category ?? values.category,
+                  quantity: s.quantity ?? values.quantity,
+                })
+              }
+            />
+          ) : (
+            <Input
+              id={`shopping-item-${field}`}
+              value={values[field]}
+              onChange={(e) =>
+                setValues({ ...values, [field]: e.target.value })
+              }
+            />
+          )}
         </div>
       ))}
       {error && (

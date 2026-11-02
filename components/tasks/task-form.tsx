@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import {
   EntityForm,
   useSavedForm,
@@ -172,7 +174,13 @@ export function TaskForm({
     <EntityForm onSubmit={handleSubmit} pending={pending} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="task-title">Title</Label>
-        <Input
+        <SuggestedInput
+          kind="task"
+          onSelect={(s) => {
+            setTitle(s.title);
+            if (TASK_TYPES.includes(s.taskType as Doc<"tasks">["taskType"]))
+              setTaskType(s.taskType as Doc<"tasks">["taskType"]);
+          }}
           id="task-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}

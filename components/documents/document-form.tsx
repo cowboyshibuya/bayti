@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import { EntityForm, useSavedForm } from "@/components/shared/entity-form";
 
 import { useMemo, useState } from "react";
@@ -124,7 +126,14 @@ export function DocumentForm({
     <EntityForm onSubmit={handleSubmit} pending={submitting} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="document-title">Title</Label>
-        <Input
+        <SuggestedInput
+          kind="document"
+          onSelect={(s) => {
+            setTitle(s.title);
+            if (s.profile) setVendor(s.profile);
+            if (documentTypes.includes(s.documentType as DocumentType))
+              setDocumentType(s.documentType as DocumentType);
+          }}
           id="document-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -188,7 +197,13 @@ export function DocumentForm({
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="grid gap-2 sm:col-span-3">
           <Label htmlFor="document-vendor">Vendor / issuer</Label>
-          <Input
+          <SuggestedInput
+            kind="document"
+            profile
+            defaultTitle={title}
+            onSelect={(s) => {
+              setVendor(s.title);
+            }}
             id="document-vendor"
             value={vendor}
             onChange={(event) => setVendor(event.target.value)}

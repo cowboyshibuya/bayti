@@ -28,9 +28,11 @@ import type * as lib_permissions from "../lib/permissions.js";
 import type * as lib_users from "../lib/users.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as members from "../members.js";
+import type * as profiles from "../profiles.js";
 import type * as reminders from "../reminders.js";
 import type * as shopping from "../shopping.js";
 import type * as stella from "../stella.js";
+import type * as suggestions from "../suggestions.js";
 import type * as tasks from "../tasks.js";
 import type * as users from "../users.js";
 
@@ -61,9 +63,11 @@ declare const fullApi: ApiFromModules<{
   "lib/users": typeof lib_users;
   "lib/validators": typeof lib_validators;
   members: typeof members;
+  profiles: typeof profiles;
   reminders: typeof reminders;
   shopping: typeof shopping;
   stella: typeof stella;
+  suggestions: typeof suggestions;
   tasks: typeof tasks;
   users: typeof users;
 }>;

@@ -1,5 +1,7 @@
 "use client";
 
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import {
   EntityForm,
   useSavedForm,
@@ -176,7 +178,12 @@ export function EventForm({
     <EntityForm onSubmit={handleSubmit} pending={pending} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="event-title">Title</Label>
-        <Input
+        <SuggestedInput
+          kind="event"
+          onSelect={(s) => {
+            setTitle(s.title);
+            if (s.location) setLocation(s.location);
+          }}
           id="event-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}

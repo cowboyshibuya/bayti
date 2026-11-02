@@ -1,5 +1,6 @@
 "use client";
 
+import { ExpenseCategoryIcon } from "@/components/accounting/expense-category-icon";
 import { EntityEditButton } from "@/components/shared/entity-edit-button";
 import { useQuery } from "convex/react";
 import { WalletCards } from "lucide-react";
@@ -61,7 +62,8 @@ export function RecentExpensesPanel() {
               stretch
               entity={{ kind: "expense", value: expense }}
             >
-              <p className="truncate font-semibold text-foreground/88">
+              <p className="flex items-center gap-2 truncate font-semibold text-foreground/88">
+                <ExpenseCategoryIcon category={expense.category} />
                 {expense.title}
               </p>
               <p className="text-xs text-foreground/40">

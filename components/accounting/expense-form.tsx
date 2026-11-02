@@ -1,5 +1,8 @@
 "use client";
 
+import { ExpenseCategoryIcon } from "./expense-category-icon";
+import { SuggestedInput } from "@/components/shared/suggested-input";
+
 import {
   EntityForm,
   useSavedForm,
@@ -140,7 +143,15 @@ export function ExpenseForm({
     <EntityForm onSubmit={handleSubmit} pending={pending} error={error}>
       <div className="grid gap-2">
         <Label htmlFor="expense-title">Title</Label>
-        <Input
+        <SuggestedInput
+          kind="expense"
+          onSelect={(s) => {
+            setTitle(s.title);
+            if (s.profile) setMerchant(s.profile);
+            if (EXPENSE_CATEGORIES.includes(s.category as ExpenseCategory))
+              setCategory(s.category as ExpenseCategory);
+            if (s.paymentMethod) setPaymentMethod(s.paymentMethod);
+          }}
           id="expense-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -188,7 +199,10 @@ export function ExpenseForm({
             <SelectContent>
               {EXPENSE_CATEGORIES.map((c) => (
                 <SelectItem key={c} value={c}>
-                  {c}
+                  <span className="flex items-center gap-2">
+                    <ExpenseCategoryIcon category={c} />
+                    {c}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -196,17 +210,26 @@ export function ExpenseForm({
         </div>
       </div>
 
-      <OptionalFields>
-        <div className="grid gap-2">
-          <Label htmlFor="expense-merchant">Merchant</Label>
-          <Input
-            id="expense-merchant"
-            value={merchant}
-            onChange={(e) => setMerchant(e.target.value)}
-            placeholder="e.g. Carrefour, Amazon"
-          />
-        </div>
+      <div className="grid gap-2">
+        <Label htmlFor="expense-merchant">Merchant</Label>
+        <SuggestedInput
+          kind="expense"
+          profile
+          defaultTitle={title}
+          category={category}
+          onSelect={(s) => {
+            setMerchant(s.title);
+            if (EXPENSE_CATEGORIES.includes(s.category as ExpenseCategory))
+              setCategory(s.category as ExpenseCategory);
+          }}
+          id="expense-merchant"
+          value={merchant}
+          onChange={(e) => setMerchant(e.target.value)}
+          placeholder="e.g. Carrefour, Amazon"
+        />
+      </div>
 
+      <OptionalFields>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
             <Label htmlFor="expense-payment">Payment method</Label>

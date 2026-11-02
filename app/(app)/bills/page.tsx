@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
+import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { Doc, Id } from "@/convex/_generated/dataModel";
@@ -35,6 +36,10 @@ const billViews = [
 type BillView = (typeof billViews)[number]["value"];
 
 export default function BillsPage() {
+  const searchParams = useSearchParams();
+  const initialView =
+    billViews.find((view) => view.value === searchParams.get("view"))?.value ??
+    "upcoming";
   const { household } = useHousehold();
   const householdId = household?._id;
   const members = useQuery(
@@ -103,7 +108,11 @@ export default function BillsPage() {
         </Dialog>
       </div>
 
-      <Tabs defaultValue="upcoming" className="mt-6 grid gap-4">
+      <Tabs
+        key={initialView}
+        defaultValue={initialView}
+        className="mt-6 grid gap-4"
+      >
         <TabsList className="h-auto flex-wrap justify-start">
           {billViews.map((view) => (
             <TabsTrigger key={view.value} value={view.value}>

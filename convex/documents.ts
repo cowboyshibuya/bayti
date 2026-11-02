@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -93,110 +93,162 @@ export const generateUploadUrl = mutation({
   },
 });
 
-export const list = query({
-  args: {
-    householdId: v.id("households"),
-    folderId: v.optional(v.union(v.id("documentFolders"), v.null())),
-    documentType: v.optional(v.union(documentTypeValidator, v.literal("all"))),
-    query: v.optional(v.string()),
-    expiringOnly: v.optional(v.boolean()),
-    issuedFrom: v.optional(v.number()),
-    issuedTo: v.optional(v.number()),
-    limit: v.optional(v.number()),
-    sort: v.optional(
-      v.union(
-        v.literal("issued"),
-        v.literal("issued-asc"),
-        v.literal("latest"),
-        v.literal("name"),
-        v.literal("expires"),
-        v.literal("size"),
-      ),
+const listArgs = {
+  householdId: v.id("households"),
+  folderId: v.optional(v.union(v.id("documentFolders"), v.null())),
+  documentType: v.optional(v.union(documentTypeValidator, v.literal("all"))),
+  query: v.optional(v.string()),
+  expiringOnly: v.optional(v.boolean()),
+  issuedFrom: v.optional(v.number()),
+  issuedTo: v.optional(v.number()),
+  limit: v.optional(v.number()),
+  sort: v.optional(
+    v.union(
+      v.literal("issued"),
+      v.literal("issued-asc"),
+      v.literal("latest"),
+      v.literal("name"),
+      v.literal("expires"),
+      v.literal("size"),
     ),
-  },
+  ),
+};
+
+async function filteredDocuments(
+  ctx: QueryCtx,
+  args: { householdId: Id<"households"> } & Partial<{
+    [K in keyof typeof listArgs]: Infer<(typeof listArgs)[K]>;
+  }>,
+) {
+  await requireHouseholdMember(ctx, args.householdId);
+  let documents: Doc<"documents">[] = [];
+  // Filter and sort the household records before selecting a bounded result.
+  for await (const document of ctx.db
+    .query("documents")
+    .withIndex("by_household", (q) => q.eq("householdId", args.householdId))) {
+    if (
+      args.folderId !== undefined &&
+      document.folderId !== (args.folderId ?? undefined)
+    )
+      continue;
+    if (
+      args.documentType &&
+      args.documentType !== "all" &&
+      document.documentType !== args.documentType
+    )
+      continue;
+    if (
+      args.issuedFrom !== undefined &&
+      (document.issuedAt === undefined || document.issuedAt < args.issuedFrom)
+    )
+      continue;
+    if (
+      args.issuedTo !== undefined &&
+      (document.issuedAt === undefined || document.issuedAt > args.issuedTo)
+    )
+      continue;
+    documents.push(document);
+  }
+
+  if (args.expiringOnly) {
+    const now = Date.now();
+    const windowEnd = now + 1000 * 60 * 60 * 24 * 45;
+    documents = documents.filter(
+      (document) =>
+        document.expiresAt !== undefined && document.expiresAt <= windowEnd,
+    );
+  }
+
+  if (args.query?.trim()) {
+    const normalized = args.query.trim().toLowerCase();
+    documents = documents.filter((document) =>
+      [
+        document.title,
+        document.fileName,
+        document.vendor,
+        document.documentType,
+      ]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(normalized)),
+    );
+  }
+
+  const sort = args.sort ?? "issued";
+  documents.sort((a, b) => {
+    let diff = 0;
+    if (sort === "name") diff = a.title.localeCompare(b.title);
+    else if (sort === "size") diff = (b.sizeBytes ?? 0) - (a.sizeBytes ?? 0);
+    else if (sort === "latest") diff = b.updatedAt - a.updatedAt;
+    else {
+      const left = sort === "expires" ? a.expiresAt : a.issuedAt;
+      const right = sort === "expires" ? b.expiresAt : b.issuedAt;
+      if (left === undefined || right === undefined)
+        diff = left === right ? 0 : left === undefined ? 1 : -1;
+      else
+        diff =
+          sort === "expires" || sort === "issued-asc"
+            ? left - right
+            : right - left;
+    }
+    return diff || a._id.localeCompare(b._id);
+  });
+
+  return documents;
+}
+
+export const list = query({
+  args: listArgs,
   handler: async (ctx, args) => {
-    await requireHouseholdMember(ctx, args.householdId);
-
-    const takeLimit = Math.min(args.limit ?? 200, 300);
-
-    let documents: Doc<"documents">[] = [];
-    // Filter and sort the household records before selecting a bounded result.
-    for await (const document of ctx.db
-      .query("documents")
-      .withIndex("by_household", (q) =>
-        q.eq("householdId", args.householdId),
-      )) {
-      if (
-        args.folderId !== undefined &&
-        document.folderId !== (args.folderId ?? undefined)
-      )
-        continue;
-      if (
-        args.documentType &&
-        args.documentType !== "all" &&
-        document.documentType !== args.documentType
-      )
-        continue;
-      if (
-        args.issuedFrom !== undefined &&
-        (document.issuedAt === undefined || document.issuedAt < args.issuedFrom)
-      )
-        continue;
-      if (
-        args.issuedTo !== undefined &&
-        (document.issuedAt === undefined || document.issuedAt > args.issuedTo)
-      )
-        continue;
-      documents.push(document);
-    }
-
-    if (args.expiringOnly) {
-      const now = Date.now();
-      const windowEnd = now + 1000 * 60 * 60 * 24 * 45;
-      documents = documents.filter(
-        (document) =>
-          document.expiresAt !== undefined && document.expiresAt <= windowEnd,
-      );
-    }
-
-    if (args.query?.trim()) {
-      const normalized = args.query.trim().toLowerCase();
-      documents = documents.filter((document) =>
-        [
-          document.title,
-          document.fileName,
-          document.vendor,
-          document.documentType,
-        ]
-          .filter(Boolean)
-          .some((value) => value!.toLowerCase().includes(normalized)),
-      );
-    }
-
-    const sort = args.sort ?? "issued";
-    documents.sort((a, b) => {
-      let diff = 0;
-      if (sort === "name") diff = a.title.localeCompare(b.title);
-      else if (sort === "size") diff = (b.sizeBytes ?? 0) - (a.sizeBytes ?? 0);
-      else if (sort === "latest") diff = b.updatedAt - a.updatedAt;
-      else {
-        const left = sort === "expires" ? a.expiresAt : a.issuedAt;
-        const right = sort === "expires" ? b.expiresAt : b.issuedAt;
-        if (left === undefined || right === undefined)
-          diff = left === right ? 0 : left === undefined ? 1 : -1;
-        else
-          diff =
-            sort === "expires" || sort === "issued-asc"
-              ? left - right
-              : right - left;
-      }
-      return diff || a._id.localeCompare(b._id);
-    });
+    const documents = await filteredDocuments(ctx, args);
+    const limit = Math.max(1, Math.min(args.limit ?? 200, 300));
     return await Promise.all(
       documents
-        .slice(0, takeLimit)
+        .slice(0, limit)
         .map((document) => enrichDocument(ctx, document)),
     );
+  },
+});
+
+export const page = query({
+  args: { ...listArgs, pageNumber: v.number(), pageSize: v.number() },
+  handler: async (ctx, args) => {
+    if (
+      !Number.isInteger(args.pageNumber) ||
+      args.pageNumber < 1 ||
+      ![10, 20, 50, 100].includes(args.pageSize)
+    )
+      throw new Error("Choose a valid document page.");
+    const documents = await filteredDocuments(ctx, args);
+    const total = documents.length;
+    const currentPage = Math.min(
+      args.pageNumber,
+      Math.max(1, Math.ceil(total / args.pageSize)),
+    );
+    const start = (currentPage - 1) * args.pageSize;
+    const windowEnd = Date.now() + 1000 * 60 * 60 * 24 * 45;
+    return {
+      documents: await Promise.all(
+        documents
+          .slice(start, start + args.pageSize)
+          .map((document) => enrichDocument(ctx, document)),
+      ),
+      recentDocuments: await Promise.all(
+        [...documents]
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .slice(0, 4)
+          .map((document) => enrichDocument(ctx, document)),
+      ),
+      total,
+      currentPage,
+      totalSize: documents.reduce(
+        (sum, document) => sum + (document.sizeBytes ?? 0),
+        0,
+      ),
+      expiringCount: documents.filter(
+        (document) =>
+          document.expiresAt !== undefined && document.expiresAt <= windowEnd,
+      ).length,
+    };
   },
 });
 

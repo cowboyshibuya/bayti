@@ -2,7 +2,19 @@
 
 import type { ComponentType } from "react";
 import { useQuery } from "convex/react";
-import {ArrowRight,CalendarDays,CheckCircle2,CheckSquare,CreditCard,Lightbulb,ReceiptText,ShoppingCart,TrendingDown,TrendingUp,WalletCards} from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  CheckSquare,
+  CreditCard,
+  Lightbulb,
+  ReceiptText,
+  ShoppingCart,
+  TrendingDown,
+  TrendingUp,
+  WalletCards,
+} from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
@@ -160,7 +172,11 @@ export default function DashboardPage() {
             <div className="sm:hidden">
               <QuickCreateDialog />
             </div>
-            <Button variant="secondary" className="hidden sm:inline-flex" asChild>
+            <Button
+              variant="secondary"
+              className="hidden sm:inline-flex"
+              asChild
+            >
               <Link href="/tasks">
                 View tasks
                 <ArrowRight className="size-4" />
@@ -204,6 +220,25 @@ export default function DashboardPage() {
           </motion.div>
         </div>
 
+        {billDashboard.totalOverdue > 0 && (
+          <Link
+            href="/bills?view=overdue"
+            className="flex items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm hover:bg-destructive/15 focus-visible:outline-2"
+          >
+            <ReceiptText className="size-5 shrink-0 text-destructive" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">
+                {billDashboard.totalOverdue} overdue{" "}
+                {billDashboard.totalOverdue === 1 ? "bill" : "bills"}
+              </span>
+              <span className="text-muted-foreground">
+                Review outstanding payments and mark paid bills.
+              </span>
+            </span>
+            <ArrowRight className="size-4 shrink-0" />
+          </Link>
+        )}
+
         <motion.section
           variants={item}
           className="overflow-hidden rounded-3xl border border-border bg-card shadow-[0_22px_70px_rgba(25,25,25,0.08)] dark:bg-card/86 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_24px_80px_rgba(0,0,0,0.24)]"
@@ -218,14 +253,15 @@ export default function DashboardPage() {
                   <h1 className="mt-2 text-3xl font-semibold tracking-normal text-foreground sm:text-4xl">
                     Family money overview
                   </h1>
-                  <p className="mt-2 max-w-xl text-sm leading-6 text-foreground/50">
-                    Good morning, {firstName}. {todaySummary}
-                  </p>
                 </div>
                 <div className="sm:hidden">
                   <QuickCreateDialog />
                 </div>
-                <Button variant="secondary" className="hidden sm:inline-flex" asChild>
+                <Button
+                  variant="secondary"
+                  className="hidden sm:inline-flex"
+                  asChild
+                >
                   <Link href="/accounting">
                     View accounting
                     <ArrowRight className="size-4" />
@@ -253,11 +289,15 @@ export default function DashboardPage() {
                 <ProgressBar
                   value={financials.budget.usedPercent}
                   className="mt-5"
-                  tone={financials.budget.usedPercent > 90 ? "warning" : "accent"}
+                  tone={
+                    financials.budget.usedPercent > 90 ? "warning" : "accent"
+                  }
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-foreground/48">
                   <span>{financials.budget.usedPercent}% used</span>
-                  <span>{formatCurrency(financials.budget.remaining)} remaining</span>
+                  <span>
+                    {formatCurrency(financials.budget.remaining)} remaining
+                  </span>
                 </div>
               </div>
             </div>
@@ -308,7 +348,6 @@ export default function DashboardPage() {
         </section>
 
         <InsightsPanel insights={financials.insights} />
-
 
         <section className="grid gap-6 xl:grid-cols-[1fr_360px]">
           <div className="grid gap-6 lg:grid-cols-2">
@@ -514,7 +553,6 @@ function toSentence(parts: string[]) {
   return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
 
-
 function FinanceMetric({
   label,
   value,
@@ -534,7 +572,9 @@ function FinanceMetric({
           <p className="mt-2 text-xl font-semibold tracking-normal text-foreground">
             {value}
           </p>
-          {detail && <p className="mt-1 text-xs text-foreground/40">{detail}</p>}
+          {detail && (
+            <p className="mt-1 text-xs text-foreground/40">{detail}</p>
+          )}
         </div>
         <span className="flex size-9 items-center justify-center rounded-2xl bg-card text-accent dark:bg-white/[0.07]">
           <Icon className="size-4" />
@@ -548,7 +588,10 @@ function MonthlyBars({ data }: { data: MonthlyPoint[] }) {
   const max = Math.max(...data.map((point) => point.total), 1);
 
   return (
-    <Panel title="Monthly trend" description="Expenses and bills over 6 months.">
+    <Panel
+      title="Monthly trend"
+      description="Expenses and bills over 6 months."
+    >
       <div className="mt-6 flex h-64 items-end gap-3 border-b border-border pb-4">
         {data.map((point, index) => {
           const expenseHeight = (point.expenses / max) * 100;
@@ -557,29 +600,40 @@ function MonthlyBars({ data }: { data: MonthlyPoint[] }) {
           const isEmpty = point.total === 0;
 
           return (
-            <div key={point.key} className="flex min-w-0 flex-1 flex-col items-center gap-3">
+            <div
+              key={point.key}
+              className="flex min-w-0 flex-1 flex-col items-center gap-3"
+            >
               <div className="flex h-48 w-full max-w-14 items-end justify-center">
                 {isEmpty ? (
                   <div className="h-2 w-full rounded-full bg-muted" />
                 ) : (
                   <motion.div
                     initial={{ height: 0 }}
-                    animate={{ height: `${Math.max((point.total / max) * 100, 4)}%` }}
+                    animate={{
+                      height: `${Math.max((point.total / max) * 100, 4)}%`,
+                    }}
                     transition={{ delay: index * 0.04, duration: 0.45 }}
                     className="flex w-full flex-col justify-end overflow-hidden rounded-t-2xl bg-muted"
                     title={`${point.label}: ${formatCurrency(point.total)}`}
                   >
                     <div
                       className="bg-accent"
-                      style={{ height: `${Math.max(expenseHeight, point.expenses > 0 ? 4 : 0)}%` }}
+                      style={{
+                        height: `${Math.max(expenseHeight, point.expenses > 0 ? 4 : 0)}%`,
+                      }}
                     />
                     <div
                       className="bg-success"
-                      style={{ height: `${Math.max(paidHeight, point.billsPaid > 0 ? 4 : 0)}%` }}
+                      style={{
+                        height: `${Math.max(paidHeight, point.billsPaid > 0 ? 4 : 0)}%`,
+                      }}
                     />
                     <div
                       className="bg-warning"
-                      style={{ height: `${Math.max(expectedHeight, point.billsExpected > 0 ? 4 : 0)}%` }}
+                      style={{
+                        height: `${Math.max(expectedHeight, point.billsExpected > 0 ? 4 : 0)}%`,
+                      }}
                     />
                   </motion.div>
                 )}
@@ -670,8 +724,6 @@ function EmptyPanelText({ label }: { label: string }) {
   );
 }
 
-
-
 function CategoryGraph({ data }: { data: CategoryPoint[] }) {
   const max = Math.max(...data.map((point) => point.amount), 1);
 
@@ -699,7 +751,9 @@ function CategoryGraph({ data }: { data: CategoryPoint[] }) {
               <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: `${Math.max((point.amount / max) * 100, 6)}%` }}
+                  animate={{
+                    width: `${Math.max((point.amount / max) * 100, 6)}%`,
+                  }}
                   transition={{ delay: index * 0.04, duration: 0.45 }}
                   className={cn("h-full rounded-full", categoryColor(index))}
                 />
@@ -737,7 +791,10 @@ function BudgetPanel({
   };
 }) {
   return (
-    <Panel title="Budget progress" description="Derived from bills and trailing expense average.">
+    <Panel
+      title="Budget progress"
+      description="Derived from bills and trailing expense average."
+    >
       <div className="mt-6">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -760,13 +817,15 @@ function BudgetPanel({
         <div className="mt-5 grid gap-2 text-sm">
           <BudgetRow label="Actual outflow" value={budget.actualOutflow} />
           <BudgetRow label="Monthly plan" value={budget.plannedOutflow} />
-          <BudgetRow label="Trailing expense avg" value={budget.trailingAverageExpenses} />
+          <BudgetRow
+            label="Trailing expense avg"
+            value={budget.trailingAverageExpenses}
+          />
         </div>
       </div>
     </Panel>
   );
 }
-
 
 function BudgetRow({ label, value }: { label: string; value: number }) {
   return (
@@ -781,7 +840,10 @@ function BudgetRow({ label, value }: { label: string; value: number }) {
 
 function GoalsPanel({ goals }: { goals: GoalPoint[] }) {
   return (
-    <Panel title="Goals" description="Derived progress from household activity.">
+    <Panel
+      title="Goals"
+      description="Derived progress from household activity."
+    >
       <div className="mt-6 grid gap-4">
         {goals.map((goal) => (
           <div key={goal.key}>
@@ -796,7 +858,11 @@ function GoalsPanel({ goals }: { goals: GoalPoint[] }) {
                 {goal.progress}%
               </span>
             </div>
-            <ProgressBar value={goal.progress} className="mt-3" tone="success" />
+            <ProgressBar
+              value={goal.progress}
+              className="mt-3"
+              tone="success"
+            />
           </div>
         ))}
       </div>
@@ -843,7 +909,10 @@ function SubscriptionsPanel({
 
 function InsightsPanel({ insights }: { insights: InsightPoint[] }) {
   return (
-    <Panel title="Insights" description="Signals from spending and household planning.">
+    <Panel
+      title="Insights"
+      description="Signals from spending and household planning."
+    >
       <div className="mt-5 grid gap-3">
         {insights.map((insight) => (
           <Link
@@ -854,10 +923,8 @@ function InsightsPanel({ insights }: { insights: InsightPoint[] }) {
             <span
               className={cn(
                 "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
-                insight.severity === "warning" &&
-                  "bg-warning/12 text-warning",
-                insight.severity === "positive" &&
-                  "bg-success/12 text-success",
+                insight.severity === "warning" && "bg-warning/12 text-warning",
+                insight.severity === "positive" && "bg-success/12 text-success",
                 insight.severity === "neutral" && "bg-card text-accent",
               )}
             >
@@ -915,7 +982,9 @@ function ProgressBar({
   tone?: "accent" | "success" | "warning";
 }) {
   return (
-    <div className={cn("h-2.5 overflow-hidden rounded-full bg-muted", className)}>
+    <div
+      className={cn("h-2.5 overflow-hidden rounded-full bg-muted", className)}
+    >
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${Math.min(Math.max(value, 0), 100)}%` }}

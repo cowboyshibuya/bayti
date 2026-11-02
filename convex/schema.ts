@@ -89,7 +89,11 @@ export default defineSchema({
     .index("by_household", ["householdId"])
     .index("by_household_status", ["householdId", "status"])
     .index("by_household_owner", ["householdId", "ownerUserId"])
-    .index("by_household_due", ["householdId", "dueAt"]),
+    .index("by_household_due", ["householdId", "dueAt"])
+    .searchIndex("suggest_title", {
+      searchField: "title",
+      filterFields: ["householdId"],
+    }),
 
   recurrenceRules: defineTable({
     householdId: v.id("households"),
@@ -109,6 +113,23 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_household", ["householdId"]),
+
+  profiles: defineTable({
+    householdId: v.id("households"),
+    name: v.string(),
+    normalizedName: v.string(),
+    category: v.optional(v.string()),
+    defaultTitle: v.optional(v.string()),
+    email: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    website: v.optional(v.string()),
+    notes: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_householdId_and_normalizedName", [
+    "householdId",
+    "normalizedName",
+  ]),
 
   bills: defineTable({
     householdId: v.id("households"),
@@ -141,7 +162,15 @@ export default defineSchema({
   })
     .index("by_household", ["householdId"])
     .index("by_household_status", ["householdId", "status"])
-    .index("by_household_due", ["householdId", "dueAt"]),
+    .index("by_household_due", ["householdId", "dueAt"])
+    .searchIndex("suggest_title", {
+      searchField: "title",
+      filterFields: ["householdId"],
+    })
+    .searchIndex("suggest_provider", {
+      searchField: "provider",
+      filterFields: ["householdId"],
+    }),
 
   events: defineTable({
     householdId: v.id("households"),
@@ -165,7 +194,11 @@ export default defineSchema({
   })
     .index("by_household", ["householdId"])
     .index("by_household_status", ["householdId", "status"])
-    .index("by_household_starts", ["householdId", "startsAt"]),
+    .index("by_household_starts", ["householdId", "startsAt"])
+    .searchIndex("suggest_title", {
+      searchField: "title",
+      filterFields: ["householdId"],
+    }),
 
   shoppingLists: defineTable({
     householdId: v.id("households"),
@@ -176,7 +209,11 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_household", ["householdId"])
-    .index("by_household_status", ["householdId", "status"]),
+    .index("by_household_status", ["householdId", "status"])
+    .searchIndex("suggest_name", {
+      searchField: "name",
+      filterFields: ["householdId"],
+    }),
 
   shoppingItems: defineTable({
     shoppingListId: v.id("shoppingLists"),
@@ -192,7 +229,11 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_shopping_list", ["shoppingListId"])
-    .index("by_shopping_list_checked", ["shoppingListId", "checked"]),
+    .index("by_shopping_list_checked", ["shoppingListId", "checked"])
+    .searchIndex("suggest_name", {
+      searchField: "name",
+      filterFields: ["shoppingListId"],
+    }),
 
   expenses: defineTable({
     householdId: v.id("households"),
@@ -211,7 +252,15 @@ export default defineSchema({
   })
     .index("by_household", ["householdId"])
     .index("by_household_spent_at", ["householdId", "spentAt"])
-    .index("by_household_category", ["householdId", "category"]),
+    .index("by_household_category", ["householdId", "category"])
+    .searchIndex("suggest_title", {
+      searchField: "title",
+      filterFields: ["householdId"],
+    })
+    .searchIndex("suggest_merchant", {
+      searchField: "merchant",
+      filterFields: ["householdId"],
+    }),
 
   expenseSplits: defineTable({
     expenseId: v.id("expenses"),
@@ -268,7 +317,11 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_household", ["householdId"])
-    .index("by_household_name", ["householdId", "name"]),
+    .index("by_household_name", ["householdId", "name"])
+    .searchIndex("suggest_name", {
+      searchField: "name",
+      filterFields: ["householdId"],
+    }),
 
   documents: defineTable({
     householdId: v.id("households"),
@@ -299,7 +352,15 @@ export default defineSchema({
     .index("by_household", ["householdId"])
     .index("by_household_type", ["householdId", "documentType"])
     .index("by_household_expires", ["householdId", "expiresAt"])
-    .index("by_household_folder", ["householdId", "folderId"]),
+    .index("by_household_folder", ["householdId", "folderId"])
+    .searchIndex("suggest_title", {
+      searchField: "title",
+      filterFields: ["householdId"],
+    })
+    .searchIndex("suggest_vendor", {
+      searchField: "vendor",
+      filterFields: ["householdId"],
+    }),
 
   documentLinks: defineTable({
     householdId: v.id("households"),
@@ -343,7 +404,11 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_household", ["householdId"])
-    .index("by_status_remind_at", ["status", "remindAt"]),
+    .index("by_status_remind_at", ["status", "remindAt"])
+    .searchIndex("suggest_title", {
+      searchField: "title",
+      filterFields: ["householdId"],
+    }),
 
   stellaSettings: defineTable({
     householdId: v.id("households"),

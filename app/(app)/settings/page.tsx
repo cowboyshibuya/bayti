@@ -17,6 +17,7 @@ import {
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CurrencyPreference } from "@/components/settings/currency-preference";
+import { ProfilesSettings } from "@/components/settings/profiles-settings";
 import { ThemePreference } from "@/components/settings/theme-preference";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -69,6 +70,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="mt-6 grid gap-6">
+        <ProfilesSettings key={householdId} />
         <Card className="rounded-2xl">
           <CardHeader>
             <CardTitle className="text-sm">Preferences</CardTitle>
@@ -484,14 +486,6 @@ function ConfirmHouseholdActionDialog({
             </div>
           )}
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleOpenChange(false)}
-              disabled={pending}
-            >
-              Cancel
-            </Button>
             <Button type="submit" variant="destructive" disabled={!canConfirm}>
               {pending && <Loader2 className="size-4 animate-spin" />}
               {actionLabel}

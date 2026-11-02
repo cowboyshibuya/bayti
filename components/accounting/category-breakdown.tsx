@@ -1,5 +1,6 @@
 "use client";
 
+import { ExpenseCategoryIcon } from "./expense-category-icon";
 import { motion } from "framer-motion";
 
 import { useCurrencyFormatter } from "@/lib/use-currency-formatter";
@@ -53,7 +54,10 @@ export function CategoryBreakdown({
             className="group"
           >
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">{item.category}</span>
+              <span className="flex items-center gap-2 font-medium">
+                <ExpenseCategoryIcon category={item.category} />
+                {item.category}
+              </span>
               <span className="text-muted-foreground">
                 {formatCurrency(item.amount)}{" "}
                 <span className="text-xs">({pct.toFixed(0)}%)</span>

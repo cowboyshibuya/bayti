@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useEffect, type ReactNode } from "react";
+import { RecordPages } from "./record-pages";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useHousehold } from "@/lib/household-context";
@@ -161,6 +162,7 @@ function Collection<T extends ListRecord>({
       }
       return diff || a._id.localeCompare(b._id);
     });
+  const viewKey = JSON.stringify([search, sort, filters, from, to]);
   const active = Boolean(
     search ||
     from ||
@@ -269,7 +271,14 @@ function Collection<T extends ListRecord>({
         {filtered.length} {filtered.length === 1 ? "result" : "results"}
         {active && " · Custom view"}
       </p>
-      {children(filtered)}
+      <RecordPages
+        key={viewKey}
+        items={filtered}
+        date={date}
+        defaultGroup={amount}
+      >
+        {children}
+      </RecordPages>
     </div>
   );
 }

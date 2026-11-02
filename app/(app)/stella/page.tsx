@@ -52,7 +52,9 @@ export default function StellaPage() {
   const sendMessage = useAction(api.stella.sendMessage);
   const confirmAction = useMutation(api.stella.confirmAction);
   const rejectAction = useMutation(api.stella.rejectAction);
-  const clearPrivateConversation = useMutation(api.stella.clearPrivateConversation);
+  const clearPrivateConversation = useMutation(
+    api.stella.clearPrivateConversation,
+  );
   const messages = useQuery(
     api.stella.listMessages,
     householdId ? { householdId, conversationId, limit: 100 } : "skip",
@@ -80,7 +82,10 @@ export default function StellaPage() {
   }, [conversationIdByScope, getConversation, householdId, scope]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
   }, [messages?.length, pending, scope]);
 
   const currentUser = onboardingState?.user;
@@ -107,7 +112,9 @@ export default function StellaPage() {
         [scope]: nextConversationId,
       }));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Stella could not reply.");
+      setError(
+        caught instanceof Error ? caught.message : "Stella could not reply.",
+      );
       setInput(content);
     } finally {
       setPending(false);
@@ -123,7 +130,9 @@ export default function StellaPage() {
       await confirmAction({ householdId, messageId });
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Could not complete Stella action.",
+        caught instanceof Error
+          ? caught.message
+          : "Could not complete Stella action.",
       );
     } finally {
       setActionPendingId(null);
@@ -139,7 +148,9 @@ export default function StellaPage() {
       await rejectAction({ householdId, messageId });
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Could not dismiss Stella action.",
+        caught instanceof Error
+          ? caught.message
+          : "Could not dismiss Stella action.",
       );
     } finally {
       setActionPendingId(null);
@@ -194,7 +205,8 @@ export default function StellaPage() {
               Household assistant
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-black/54 dark:text-foreground/54">
-              Ask Stella to summarize, plan, and prepare household actions for confirmation.
+              Ask Stella to summarize, plan, and prepare household actions for
+              confirmation.
             </p>
           </div>
 
@@ -248,7 +260,9 @@ export default function StellaPage() {
               )}
               {currentUser && (
                 <UserAvatar
-                  name={currentUser.name ?? currentUser.email ?? "Family member"}
+                  name={
+                    currentUser.name ?? currentUser.email ?? "Family member"
+                  }
                   imageUrl={currentUser.image}
                   className="size-8"
                 />
@@ -327,20 +341,12 @@ export default function StellaPage() {
           <DialogHeader>
             <DialogTitle>Clear private Stella chat?</DialogTitle>
             <DialogDescription>
-              This permanently deletes your private Stella messages for this household.
-              Shared chat and any reminders or events Stella created will stay intact.
+              This permanently deletes your private Stella messages for this
+              household. Shared chat and any reminders or events Stella created
+              will stay intact.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setClearDialogOpen(false)}
-              disabled={clearing}
-              className="rounded-2xl"
-            >
-              Cancel
-            </Button>
             <Button
               type="button"
               onClick={handleClearPrivateConversation}
@@ -378,7 +384,9 @@ function ScopeButton({
       onClick={onClick}
       className={cn(
         "relative flex h-10 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition-colors",
-        active ? "text-black dark:text-foreground" : "text-black/42 dark:text-foreground/42",
+        active
+          ? "text-black dark:text-foreground"
+          : "text-black/42 dark:text-foreground/42",
       )}
     >
       {active && (
@@ -487,13 +495,7 @@ function MessageBubble({
   );
 }
 
-function MessageContent({
-  content,
-  rich,
-}: {
-  content: string;
-  rich: boolean;
-}) {
+function MessageContent({ content, rich }: { content: string; rich: boolean }) {
   if (!rich) {
     return <p className="whitespace-pre-wrap">{content}</p>;
   }
@@ -539,7 +541,10 @@ function renderInlineMarkdown(text: string) {
 
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={index} className="font-semibold text-black/88 dark:text-foreground">
+        <strong
+          key={index}
+          className="font-semibold text-black/88 dark:text-foreground"
+        >
           {part.slice(2, -2)}
         </strong>
       );
@@ -616,7 +621,11 @@ function ActionCard({
     <div className="mt-3 rounded-2xl border border-black/[0.08] bg-white p-3 text-black shadow-[0_12px_34px_rgba(30,30,30,0.06)] dark:border-white/[0.10] dark:bg-card dark:text-foreground">
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-[#f4f2ef] dark:bg-muted">
-          {isReminder ? <Clock className="size-4" /> : <CalendarPlus className="size-4" />}
+          {isReminder ? (
+            <Clock className="size-4" />
+          ) : (
+            <CalendarPlus className="size-4" />
+          )}
         </span>
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-black/40 dark:text-foreground/40">
@@ -648,7 +657,11 @@ function ActionCard({
             disabled={pending}
             className="rounded-xl bg-black text-white hover:bg-black/88 dark:bg-primary dark:text-primary-foreground"
           >
-            {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+            {pending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Check className="size-4" />
+            )}
             Confirm
           </Button>
         </div>

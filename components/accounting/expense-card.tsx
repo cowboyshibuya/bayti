@@ -1,7 +1,8 @@
 "use client";
 
+import { ExpenseCategoryIcon } from "./expense-category-icon";
 import { EntityEditButton } from "@/components/shared/entity-edit-button";
-import { WalletCards, CalendarDays, Tag } from "lucide-react";
+import { CalendarDays, Tag } from "lucide-react";
 
 import { Doc } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export function ExpenseCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <WalletCards className="size-4 shrink-0 text-muted-foreground" />
+              <ExpenseCategoryIcon category={expense.category} />
               <h3 className="min-w-0 flex-1 truncate font-semibold text-foreground">
                 {expense.title}
               </h3>

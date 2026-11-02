@@ -15,7 +15,8 @@ type FormDialogContextValue = {
   setDirty: (dirty: boolean) => void;
   cancel: () => void;
   deleteAction?: () => void;
-  resetForm: () => boolean;
+  resetForm: (onReset: () => void) => void;
+  discardPrompt: React.ReactNode;
 };
 const FormDialogContext = React.createContext<FormDialogContextValue | null>(
   null,
@@ -37,15 +38,27 @@ function Dialog({
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
   const busy = React.useRef(false);
   const dirty = React.useRef(false);
+  const restoreFocus = React.useRef<HTMLElement | null>(null);
+  const [discardAction, setDiscardAction] = React.useState<(() => void) | null>(
+    null,
+  );
+  const discard = (action: () => void) => {
+    if (busy.current) return;
+    if (dirty.current) {
+      restoreFocus.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      setDiscardAction(() => action);
+    } else action();
+  };
   const change = (next: boolean, force = false) => {
-    if (
-      !next &&
-      !force &&
-      (busy.current ||
-        (dirty.current && !window.confirm("Discard your unsaved changes?")))
-    )
+    if (!next && !force) {
+      discard(() => change(false, true));
       return;
+    }
     if (!next) {
+      setDiscardAction(null);
       dirty.current = false;
       busy.current = false;
     }
@@ -56,15 +69,46 @@ function Dialog({
     <FormDialogContext.Provider
       value={{
         deleteAction: onDelete,
-        resetForm: () => {
-          if (
-            busy.current ||
-            (dirty.current && !window.confirm("Discard your unsaved changes?"))
-          )
-            return false;
-          dirty.current = false;
-          return true;
-        },
+        resetForm: (onReset) =>
+          discard(() => {
+            setDiscardAction(null);
+            dirty.current = false;
+            onReset();
+          }),
+        discardPrompt: discardAction && (
+          <div
+            role="alert"
+            className="shrink-0 rounded-xl border bg-muted p-4 text-sm"
+          >
+            <p className="font-medium">Discard unsaved changes?</p>
+            <p className="mt-1 text-muted-foreground">
+              Your changes have not been saved.
+            </p>
+            <div className="mt-3 flex flex-wrap justify-end gap-2">
+              <Button
+                autoFocus
+                variant="outline"
+                onClick={() => {
+                  setDiscardAction(null);
+                  restoreFocus.current?.focus();
+                }}
+              >
+                Keep editing
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  if (busy.current) return;
+                  const action = discardAction;
+                  setDiscardAction(null);
+                  action();
+                }}
+              >
+                Discard changes
+              </Button>
+            </div>
+          </div>
+        ),
         saved: () => change(false, true),
         cancel: () => change(false),
         setBusy: (value) => {
@@ -142,6 +186,7 @@ function DialogContent({
   showCloseButton?: boolean;
 }) {
   const reducedMotion = useReducedMotion();
+  const dialog = useFormDialog();
   return (
     <DialogPortal>
       <AnimatePresence initial={false}>
@@ -169,6 +214,7 @@ function DialogContent({
                   !(React.isValidElement(child) && child.type === DialogHeader),
               )}
             </div>
+            {dialog?.discardPrompt}
             {showCloseButton && (
               <DialogPrimitive.Close asChild>
                 <Button
@@ -208,7 +254,8 @@ function DialogHeader({
             <div className="flex min-w-0 items-center gap-2">
               <BackButton
                 onClick={() => {
-                  if (!dialog || dialog.resetForm()) onBack();
+                  if (dialog) dialog.resetForm(onBack);
+                  else onBack();
                 }}
               />
               {child}
@@ -232,7 +279,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-3 rounded-b-2xl border-t border-border bg-muted/30 p-4 sm:flex-row sm:justify-end dark:bg-white/[0.025]",
+        "flex flex-col-reverse gap-3 rounded-b-2xl border-t border-border bg-muted/30 p-4 sm:flex-row sm:justify-end dark:bg-white/[0.025] [&_button]:shadow-none",
         className,
       )}
       {...props}
