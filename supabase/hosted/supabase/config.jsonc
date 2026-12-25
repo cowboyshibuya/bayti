@@ -1,0 +1,14 @@
+{
+  // Settings for the hosted project, sent with:
+  //   supabase config push --workdir supabase/hosted --remote=ngjtqypxtdmbakqbaomq
+  // Separate from supabase/config.jsonc, whose limits are loosened for the tests.
+  "project_id": "bayti",
+  "auth": {
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    // Email and password. No email service yet, so addresses aren't confirmed and passwords can't be reset by email.
+    "email": { "enabled": true, "enable_confirmations": false },
+    "external": { "apple": { "enabled": false } }
+  }
+}

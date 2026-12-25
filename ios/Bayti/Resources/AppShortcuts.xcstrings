@@ -1,0 +1,143 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "Add an expense in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add an expense in ${applicationName}",
+              "Add an expense to ${applicationName}",
+              "Add a ${category} expense in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute une dépense dans ${applicationName}",
+              "Ajoute une dépense à ${applicationName}",
+              "Ajoute une dépense ${category} dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Add a task in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add a task in ${applicationName}",
+              "Add a task to ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute une tâche dans ${applicationName}",
+              "Ajoute une tâche à ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "What's on today in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "What's on today in ${applicationName}",
+              "What's today in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Qu'est-ce qu'il y a aujourd'hui dans ${applicationName}",
+              "Programme du jour dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "What's on my ${applicationName} list": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "What's on my ${applicationName} list",
+              "Read my ${applicationName} shopping list"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Qu'est-ce qu'il y a sur ma liste ${applicationName}",
+              "Lis ma liste de courses ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Add ${item} to ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add ${item} to ${applicationName}",
+              "Add ${item} to my ${applicationName} list"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute ${item} à ${applicationName}",
+              "Ajoute du ${item} à ${applicationName}",
+              "Ajoute de la ${item} à ${applicationName}",
+              "Ajoute des ${item} à ${applicationName}",
+              "Ajoute ${item} à ma liste ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Add something to my ${applicationName} list": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add something to my ${applicationName} list",
+              "Add to the shopping list in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute quelque chose à ma liste ${applicationName}",
+              "Ajoute aux courses dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
