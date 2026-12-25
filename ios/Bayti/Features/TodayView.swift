@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// The Home tab: what matters today.
 struct TodayView: View {
     @Environment(Household.self) private var home
     @Environment(Navigator.self) private var navigator
@@ -135,7 +136,7 @@ struct TodayView: View {
     private var shoppingPanel: some View {
         Panel("Shopping") {
             if home.openShopping == 0 { EmptyRow("Nothing to buy", add: .shopping) } else {
-                Button { navigator.tab = .home } label: {
+                Button { navigator.tab = .household } label: {
                     Row(symbol: "cart", tint: AddKind.shopping.tint, title: Text("\(home.openShopping) things to buy"),
                         detail: Text(home.toBuy.prefix(3).map(\.name).formatted(.list(type: .and, width: .narrow)))) { Chevron() }
                 }

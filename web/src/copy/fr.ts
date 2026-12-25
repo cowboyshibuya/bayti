@@ -102,10 +102,10 @@ export const fr: Copy = {
     intro: "Les réponses les plus utiles pour commencer. Si la vôtre n’y est pas, demandez.",
     sections: [
       ["Créer votre maison", ["Créez un compte avec votre e-mail et un mot de passe d’au moins 8 caractères, puis touchez « Créer une maison ». Vous en devenez l’admin."]],
-      ["Inviter votre famille", ["Dans l’onglet Maison, touchez Inviter et envoyez le code. Il fonctionne pour une personne, pendant 7 jours. Elle crée son propre compte, puis saisit le code."]],
+      ["Inviter votre famille", ["Dans l’onglet Foyer, touchez Inviter et envoyez le code. Il fonctionne pour une personne, pendant 7 jours. Elle crée son propre compte, puis saisit le code."]],
       ["J’ai oublié mon mot de passe", ["Bayti ne peut pas encore réinitialiser un mot de passe par e-mail. Enregistrez le vôtre dans l’app Mots de passe de l’iPhone. Si vous êtes bloqué, demandez de l’aide plus bas."]],
-      ["Les autres ne voient pas un ajout", ["Dans l’onglet Maison, touchez la roue dentée. La première ligne indique si des changements attendent d’être partagés. Ils partent dès que le téléphone est en ligne."]],
-      ["Je ne reçois pas les rappels", ["Les rappels se règlent sur chaque téléphone. Touchez la roue dentée dans l’onglet Maison et vérifiez les rappels, puis vérifiez que iOS autorise les notifications de Bayti."]],
+      ["Les autres ne voient pas un ajout", ["Dans l’onglet Foyer, touchez la roue dentée. La première ligne indique si des changements attendent d’être partagés. Ils partent dès que le téléphone est en ligne."]],
+      ["Je ne reçois pas les rappels", ["Les rappels se règlent sur chaque téléphone. Touchez la roue dentée dans l’onglet Foyer et vérifiez les rappels, puis vérifiez que iOS autorise les notifications de Bayti."]],
       ["Poser une question", ["Ouvrez une demande sur GitHub. Elle est publique : n’y mettez ni noms, ni montants, ni adresses e-mail, ni codes d’invitation."]],
     ],
     ask: "Demander sur GitHub",

@@ -97,6 +97,16 @@
     "%@%@" : {
       "shouldTranslate" : false
     },
+    "%@, month by month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mois par mois"
+          }
+        }
+      }
+    },
     "%@ %@" : {
       "shouldTranslate" : false
     },
@@ -800,6 +810,16 @@
         }
       }
     },
+    "Biggest expense" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus grosse dépense"
+          }
+        }
+      }
+    },
     "Bill" : {
       "localizations" : {
         "fr" : {
@@ -816,6 +836,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Factures"
+          }
+        }
+      }
+    },
+    "Bills paid" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Factures payées"
           }
         }
       }
@@ -1620,6 +1650,36 @@
         }
       }
     },
+    "Highest" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        }
+      }
+    },
+    "Highest month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois le plus élevé"
+          }
+        }
+      }
+    },
+    "Highlights" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En bref"
+          }
+        }
+      }
+    },
     "Home" : {
       "localizations" : {
         "fr" : {
@@ -1696,6 +1756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans le panier"
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse"
           }
         }
       }
@@ -1870,6 +1940,16 @@
         }
       }
     },
+    "Lowest month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois le plus bas"
+          }
+        }
+      }
+    },
     "Mark %@ paid" : {
       "localizations" : {
         "fr" : {
@@ -1906,6 +1986,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget"
+          }
+        }
+      }
+    },
+    "Month by month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois par mois"
           }
         }
       }
@@ -2070,6 +2160,16 @@
         }
       }
     },
+    "Next year" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année suivante"
+          }
+        }
+      }
+    },
     "No bills due" : {
       "localizations" : {
         "fr" : {
@@ -2226,6 +2326,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de prévu dans les deux prochaines semaines."
+          }
+        }
+      }
+    },
+    "Nothing spent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune dépense"
           }
         }
       }
@@ -2550,6 +2660,16 @@
         }
       }
     },
+    "Previous year" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année précédente"
+          }
+        }
+      }
+    },
     "Private" : {
       "localizations" : {
         "fr" : {
@@ -2796,6 +2916,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créez votre maison"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
           }
         }
       }
@@ -3490,6 +3620,16 @@
         }
       }
     },
+    "Where it went" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où part l’argent"
+          }
+        }
+      }
+    },
     "Who" : {
       "localizations" : {
         "fr" : {
@@ -3680,6 +3820,16 @@
         }
       }
     },
+    "spent in %@, about %@ a month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dépensés en %1$@, environ %2$@ par mois"
+          }
+        }
+      }
+    },
     "spent this month" : {
       "localizations" : {
         "fr" : {
@@ -3706,6 +3856,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dépensés ce mois-ci, %1$@ de plus que %2$@"
+          }
+        }
+      }
+    },
+    "tab.home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accueil"
           }
         }
       }

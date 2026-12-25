@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Members, budget, reminders and the account. Opened from Home.
-struct HouseholdView: View {
+/// Members, budget, reminders and the account. Opened from the Household tab.
+struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(Household.self) private var home
     @Environment(Navigator.self) private var navigator
@@ -39,7 +39,7 @@ struct HouseholdView: View {
         .scrollDismissesKeyboard(.interactively)
         .aboveTabBar()
         .background(Glow())
-        .navigationTitle("Household").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: fill)
         .onChange(of: home.info) { fill() }
     }

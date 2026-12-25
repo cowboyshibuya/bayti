@@ -66,7 +66,9 @@ struct PhaseView: View {
     }
 }
 
-enum AppTab: String { case today, plan, money, home }
+/// The raw values are in widget links and in reminders already scheduled on phones, so they stay
+/// what they were when the tabs were called Today and Home.
+enum AppTab: String { case home = "today", plan, money, household = "home" }
 
 struct RootView: View {
     @Environment(Household.self) private var home
@@ -78,10 +80,10 @@ struct RootView: View {
         @Bindable var navigator = navigator
         ZStack {
             TabView(selection: $navigator.tab) {
-                Tab(value: AppTab.today) { page { TodayView() } }
+                Tab(value: AppTab.home) { page { TodayView() } }
                 Tab(value: AppTab.plan) { page { PlanView() } }
                 Tab(value: AppTab.money) { page { MoneyView() } }
-                Tab(value: AppTab.home) { page { HomeView() } }
+                Tab(value: AppTab.household) { page { HouseholdView() } }
             }
             VStack(spacing: 0) { Spacer(minLength: 0); TabBar() }.ignoresSafeArea(.keyboard)
         }
@@ -121,10 +123,10 @@ struct TabBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            tab(.today, "Today", "sun.horizon")
+            tab(.home, "tab.home", "house")
             tab(.plan, "Plan", "calendar")
             tab(.money, "Money", "creditcard")
-            tab(.home, "Home", "house")
+            tab(.household, "Household", "person.2")
             if home.role.canEdit {
                 Button { navigator.editing = .menu } label: {
                     Image(systemName: "plus").font(.system(size: 21, weight: .bold)).foregroundStyle(Color.onInk)
@@ -146,7 +148,7 @@ struct TabBar: View {
             VStack(spacing: 4) {
                 Image(systemName: symbol).symbolVariant(on ? .fill : .none).font(.system(size: 20, weight: .semibold)).frame(height: 24)
                     .symbolEffect(.bounce, value: on)
-                Text(title).font(.system(size: 11, weight: .semibold))
+                Text(title).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(on ? Color.ink : Color.inkSoft)
             .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)

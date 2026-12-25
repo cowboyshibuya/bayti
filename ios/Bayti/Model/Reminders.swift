@@ -105,7 +105,7 @@ final class Reminders {
             let days = Dictionary(grouping: home.chores.filter { !$0.isDone && $0.dueOn != nil && isForMe($0.memberId) }) { cal.startOfDay(for: $0.dueOn!.date) }
             for (day, chores) in days {
                 out.append(Reminder(id: "chores-\(Int(day.timeIntervalSince1970))", title: String(localized: "\(chores.count) tasks today"),
-                                    body: chores.map(\.title).formatted(.list(type: .and)), date: morning(day), tab: .today))
+                                    body: chores.map(\.title).formatted(.list(type: .and)), date: morning(day), tab: .home))
             }
         }
         if settings.documents, home.role.canEditMoney {
@@ -113,7 +113,7 @@ final class Reminders {
                 guard let expiry = document.expiresOn?.date else { continue }
                 let day = expiry.formatted(.dateTime.day().month(.wide))
                 out.append(Reminder(id: "document-\(document.id)", title: document.title, body: String(localized: "Expires on \(day)"),
-                                    date: morning(expiry, -30), tab: .home))
+                                    date: morning(expiry, -30), tab: .household))
             }
         }
         // iOS keeps at most 64 waiting notifications.

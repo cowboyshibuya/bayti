@@ -23,6 +23,41 @@ struct DailyTests {
         Bill(householdId: home.info.id, name: "EDF", amountCents: 9420, dueOn: Day(due), repeats: repeats?.rawValue, repeatDay: day)
     }
 
+    // MARK: The year
+
+    func spend(_ cents: Int, _ date: Date, _ category: String = "groceries") {
+        home.save(Expense(householdId: home.info.id, amountCents: cents, category: category, note: "", spentOn: Day(date), paidBy: me.id))
+    }
+
+    @Test func aYearMonthByMonth() {
+        spend(99_900, day(2025, 12, 31)); spend(100, day(2027, 1, 1))
+        spend(10_000, day(2026, 3, 1)); spend(30_000, day(2026, 4, 30), "transport"); spend(500, day(2026, 6, 2))
+        var paid = bill(day(2026, 4, 28)); paid.paidAt = day(2026, 5, 1, 0); paid.paidBy = me.id
+        home.save(paid); home.save(bill(day(2026, 5, 20)))
+
+        let year = home.year(day(2026, 7, 1), now: day(2026, 6, 15))
+        #expect(year.months.map(\.spent) == [0, 0, 100, 300, Decimal(string: "94.2")!, 5], "a bill counts when it's paid")
+        #expect(year.spent == Decimal(string: "499.2"))
+        #expect(year.slices.map(\.id) == ["transport", "groceries", "bills"])
+        #expect(year.months[4].slices.map(\.id) == ["bills"])
+        #expect(year.biggest?.amount == 300)
+        #expect(cal.component(.month, from: year.highest!.id) == 4)
+        #expect(cal.component(.month, from: year.lowest!.id) == 5, "June isn't over")
+        #expect(year.average == Decimal(string: "494.2")! / 3, "from March, the first month with spending")
+        #expect(home.year(day(2025, 6, 1), now: day(2026, 6, 15)).months.count == 12)
+        #expect(cal.component(.year, from: home.firstSpending!) == 2025)
+    }
+
+    @Test func aYearWithTooLittleToCompare() {
+        let now = day(2026, 6, 15)
+        #expect(home.firstSpending == nil && home.year(now, now: now).spent == 0)
+        spend(1000, now)
+        let year = home.year(now, now: now)
+        #expect(year.highest == nil && year.lowest == nil && year.average == nil)
+        spend(700, day(2026, 8, 1))
+        #expect(home.year(now, now: now).months.last?.spent == 7, "dated ahead, but still in the total")
+    }
+
     // MARK: Bills
 
     @Test func endOfMonthBillsComeBackToTheirDay() {

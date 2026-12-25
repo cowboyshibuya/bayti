@@ -45,12 +45,12 @@ final class Navigator {
     }
 
     /// Launch with `-tab money` to open on a given tab.
-    var tab = AppTab(rawValue: UserDefaults.standard.string(forKey: "tab") ?? "") ?? .today
+    var tab = AppTab(rawValue: UserDefaults.standard.string(forKey: "tab") ?? "") ?? .home
     var editing: Editing? { didSet { if editing == nil { expenseDate = nil } } }
     /// For an expense added from an earlier month's page.
     var expenseDate: Date?
     /// Back to the start, for whoever signs in next.
-    func reset() { editing = nil; tab = .today; day = .now }
+    func reset() { editing = nil; tab = .home; day = .now }
     /// Where a widget leads: bayti://plan and so on.
     func open(_ url: URL) {
         guard url.scheme == "bayti", let tab = AppTab(rawValue: url.host() ?? "") else { return }

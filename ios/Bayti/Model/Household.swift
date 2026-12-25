@@ -62,14 +62,58 @@ final class Household {
     }
     /// Where the month's money went, biggest first.
     func breakdown(in month: Date) -> [Slice] {
-        var slices = Dictionary(grouping: expenses(in: month), by: \.kind).map { kind, list in
+        Self.slices(expenses(in: month), billsPaid(in: month))
+    }
+    private static func slices(_ expenses: [Expense], _ bills: [Bill]) -> [Slice] {
+        var slices = Dictionary(grouping: expenses, by: \.kind).map { kind, list in
             Slice(id: kind.rawValue, label: kind.label, symbol: kind.symbol, amount: list.reduce(0) { $0 + $1.amount })
         }
-        let paid = billsPaid(in: month).reduce(Decimal(0)) { $0 + $1.amount }
+        let paid = bills.reduce(Decimal(0)) { $0 + $1.amount }
         if paid > 0 { slices.append(Slice(id: "bills", label: "Bills", symbol: "doc.text", amount: paid)) }
         return slices.sorted { ($0.amount, $1.id) > ($1.amount, $0.id) }
     }
     var spent: Decimal { spent(in: .now) }
+
+    struct MonthTotal: Identifiable {
+        /// Its first moment.
+        let id: Date
+        let slices: [Slice]
+        let spent: Decimal
+    }
+    /// A year's spending, month by month.
+    struct YearTotal {
+        /// January first, without the months that haven't started.
+        let months: [MonthTotal]
+        let slices: [Slice]
+        let spent: Decimal
+        let biggest: Expense?
+        /// Finished months from the first one with spending, so a year started in October isn't averaged over twelve.
+        let finished: [MonthTotal]
+
+        /// Nil until two months can be compared.
+        var highest: MonthTotal? { months.filter { $0.spent > 0 }.count > 1 ? months.max { $0.spent < $1.spent } : nil }
+        var lowest: MonthTotal? { finished.count > 1 ? finished.min { $0.spent < $1.spent } : nil }
+        var average: Decimal? { finished.isEmpty ? nil : finished.reduce(0) { $0 + $1.spent } / Decimal(finished.count) }
+    }
+    func year(_ date: Date, now: Date = .now) -> YearTotal {
+        let cal = Calendar.current, range = cal.dateInterval(of: .year, for: date)!
+        func start(_ day: Date) -> Date { cal.dateInterval(of: .month, for: day)!.start }
+        func inYear(_ day: Date) -> Bool { day >= range.start && day < range.end }
+        let expenses = expenses.filter { inYear($0.spentOn.date) }, bills = bills.filter { $0.paidAt.map(inYear) ?? false }
+        let spentIn = Dictionary(grouping: expenses) { start($0.spentOn.date) }, paidIn = Dictionary(grouping: bills) { start($0.paidAt!) }
+        let months = (0..<12).map { cal.date(byAdding: .month, value: $0, to: range.start)! }
+            // Something dated ahead still shows, so the cards always add up to the year.
+            .filter { $0 <= now || spentIn[$0] != nil }
+            .map { month in
+                let slices = Self.slices(spentIn[month] ?? [], paidIn[month] ?? [])
+                return MonthTotal(id: month, slices: slices, spent: slices.reduce(0) { $0 + $1.amount })
+            }
+        return YearTotal(months: months, slices: Self.slices(expenses, bills), spent: months.reduce(0) { $0 + $1.spent },
+                         biggest: expenses.max { $0.amountCents < $1.amountCents },
+                         finished: Array(months.drop { $0.spent == 0 }.filter { $0.id < start(now) }))
+    }
+    /// When the first money went out.
+    var firstSpending: Date? { (expenses.map(\.spentOn.date) + bills.compactMap(\.paidAt)).min() }
     var unpaidBills: [Bill] { bills.filter { !$0.isPaid }.sorted { $0.dueOn.date < $1.dueOn.date } }
 
     /// The category last used for this shop, so typing its name again picks it.

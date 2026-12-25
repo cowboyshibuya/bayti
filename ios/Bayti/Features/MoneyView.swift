@@ -8,9 +8,18 @@ struct MoneyView: View {
     @State private var section = Section.expenses
     @State private var month = Date.now
     @State private var open = false
+    @State private var path = NavigationPath()
     private let cal = Calendar.current
 
     var body: some View {
+        NavigationStack(path: $path) {
+            page
+                .navigationDestination(for: InsightsView.Year.self) { InsightsView(year: $0.date) }
+                .navigationDestination(for: InsightsView.Month.self) { MonthView(month: $0.date) }
+        }
+    }
+
+    private var page: some View {
         Page {
             PageTitle(title: Text(month.formatted(isThisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year()).capitalizedFirst)) {
                 RoundButton(title: "Previous month", symbol: "chevron.left") { move(-1) }
@@ -18,6 +27,7 @@ struct MoneyView: View {
             }
         } content: {
             summary
+            if home.firstSpending != nil { insights }
             Segments(selection: $section, options: [(.expenses, "Expenses"), (.bills, "Bills")])
             if section == .expenses { expenses.transition(.blurReplace) } else { bills.transition(.blurReplace) }
         }
@@ -66,6 +76,15 @@ struct MoneyView: View {
             : Text("spent this month, \(home.wholeMoney(-left)) over \(home.wholeMoney(budget))")
     }
 
+    private var insights: some View {
+        Button { path.append(InsightsView.Year(date: month)) } label: {
+            Row(symbol: "chart.bar.fill", tint: Hue.orange, title: Text("Insights"),
+                detail: Text("\(month.formatted(.dateTime.year())), month by month")) { Chevron() }
+                .card()
+        }
+        .buttonStyle(.press)
+    }
+
     // MARK: Lists
 
     @ViewBuilder private var expenses: some View {
@@ -80,7 +99,30 @@ struct MoneyView: View {
                 navigator.editing = .add(.expense)
             }
         }
-        let days = Dictionary(grouping: list) { cal.startOfDay(for: $0.spentOn.date) }
+        ExpenseDays(expenses: list)
+    }
+
+    private var bills: some View {
+        VStack(spacing: 28) {
+            let paid = home.billsPaid(in: month).sorted { $0.paidAt! > $1.paidAt! }
+            if home.unpaidBills.isEmpty {
+                EmptyState(symbol: "checkmark", tint: Hue.green, others: [("bolt.fill", Hue.yellow), ("house.fill", Hue.blue)],
+                           title: Text("Nothing to pay"), text: "Add a bill once, and get a reminder before it's due.",
+                           button: home.role.canEditMoney ? "Add a bill" : nil) { navigator.editing = .add(.bill) }
+            } else { Panel("To pay") { Divided { ForEach(home.unpaidBills) { BillRow(bill: $0) } } } }
+            if !paid.isEmpty { Panel("Paid") { Divided { ForEach(paid) { BillRow(bill: $0) } } } }
+        }
+    }
+}
+
+/// Expenses under the day they were made, latest first.
+struct ExpenseDays: View {
+    @Environment(Household.self) private var home
+    let expenses: [Expense]
+    private let cal = Calendar.current
+
+    var body: some View {
+        let days = Dictionary(grouping: expenses) { cal.startOfDay(for: $0.spentOn.date) }
         VStack(spacing: 28) {
             ForEach(days.keys.sorted(by: >), id: \.self) { d in
                 let title: LocalizedStringKey = cal.isDateInToday(d) ? "Today" : cal.isDateInYesterday(d) ? "Yesterday"
@@ -101,46 +143,40 @@ struct MoneyView: View {
             }
         }
     }
+}
 
-    private var bills: some View {
-        VStack(spacing: 28) {
-            let paid = home.billsPaid(in: month).sorted { $0.paidAt! > $1.paidAt! }
-            if home.unpaidBills.isEmpty {
-                EmptyState(symbol: "checkmark", tint: Hue.green, others: [("bolt.fill", Hue.yellow), ("house.fill", Hue.blue)],
-                           title: Text("Nothing to pay"), text: "Add a bill once, and get a reminder before it's due.",
-                           button: home.role.canEditMoney ? "Add a bill" : nil) { navigator.editing = .add(.bill) }
-            } else { Panel("To pay") { Divided { ForEach(home.unpaidBills) { BillRow(bill: $0) } } } }
-            if !paid.isEmpty { Panel("Paid") { Divided { ForEach(paid) { BillRow(bill: $0) } } } }
-        }
+extension Household.Slice {
+    var tint: Color { ExpenseCategory(rawValue: id)?.tint ?? Hue.red }
+}
+extension [Household.Slice] {
+    /// Always the same order, so neighbouring colours stay easy to tell apart.
+    var inColourOrder: [Household.Slice] {
+        let order = ExpenseCategory.allCases.filter { $0 != .other }.map(\.rawValue) + ["bills", "other"]
+        return sorted { (order.firstIndex(of: $0.id) ?? 99) < (order.firstIndex(of: $1.id) ?? 99) }
     }
 }
 
 /// Where the month went: a ring, then the same colours named with their amounts.
-private struct Breakdown: View {
+struct Breakdown: View {
     @Environment(Household.self) private var home
     let slices: [Household.Slice]
-    let month: Date
+    /// Also says who paid, when it's about one month.
+    var month: Date?
     let total: Decimal
 
-    private func tint(_ s: Household.Slice) -> Color { ExpenseCategory(rawValue: s.id)?.tint ?? Hue.red }
     private func share(_ s: Household.Slice) -> Double { total == 0 ? 0 : NSDecimalNumber(decimal: s.amount / total).doubleValue }
-    /// Always the same order round the ring, so neighbouring colours stay easy to tell apart.
-    private var ring: [Household.Slice] {
-        let order = ExpenseCategory.allCases.filter { $0 != .other }.map(\.rawValue) + ["bills", "other"]
-        return slices.sorted { (order.firstIndex(of: $0.id) ?? 99) < (order.firstIndex(of: $1.id) ?? 99) }
-    }
 
     var body: some View {
         VStack(spacing: 18) {
-            Chart(ring) { s in
+            Chart(slices.inColourOrder) { s in
                 SectorMark(angle: .value("Amount", NSDecimalNumber(decimal: s.amount).doubleValue), innerRadius: .ratio(0.7), angularInset: 1.5)
-                    .cornerRadius(4).foregroundStyle(tint(s))
+                    .cornerRadius(4).foregroundStyle(s.tint)
             }
             .frame(height: 170).padding(.vertical, 6).accessibilityHidden(true)
             VStack(spacing: 4) {
                 ForEach(slices) { s in
                     SideBySide {
-                        HStack(spacing: 12) { Disc(symbol: s.symbol, tint: tint(s), size: 32); Text(s.label).fontWeight(.semibold) }
+                        HStack(spacing: 12) { Disc(symbol: s.symbol, tint: s.tint, size: 32); Text(s.label).fontWeight(.semibold) }
                     } trailing: {
                         Text(share(s), format: .percent.precision(.fractionLength(0))).foregroundStyle(Color.inkSoft)
                         Text(home.money(s.amount)).fontWeight(.semibold).lineLimit(1)
@@ -149,8 +185,7 @@ private struct Breakdown: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            let payers = home.allMembers.filter { home.spent(by: $0, in: month) > 0 }
-            if payers.count > 0 {
+            if let month, case let payers = home.allMembers.filter({ home.spent(by: $0, in: month) > 0 }), !payers.isEmpty {
                 VStack(spacing: 4) {
                     RowDivider(inset: 0).padding(.bottom, 8)
                     ForEach(payers) { m in

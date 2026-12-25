@@ -100,10 +100,10 @@ export const en = {
     intro: "The answers people need first. If yours isn’t here, ask.",
     sections: [
       ["Start your home", ["Create an account with your email and a password of at least 8 characters, then choose “Start a new home”. You become its admin."]],
-      ["Invite your family", ["On the Home tab, tap Invite and send the code. It works for one person, for 7 days. They create their own account, then enter the code."]],
+      ["Invite your family", ["On the Household tab, tap Invite and send the code. It works for one person, for 7 days. They create their own account, then enter the code."]],
       ["I forgot my password", ["Bayti can’t reset a password by email yet, so save yours in your iPhone’s Passwords app. If you’re locked out, ask below."]],
-      ["Something hasn’t reached the others", ["On the Home tab, tap the gear. The top line says if changes are still waiting to be shared. They go out once your phone is online."]],
-      ["I don’t get reminders", ["Reminders are set on each phone. Tap the gear on the Home tab and check “Reminders on this phone”, then check that iOS allows notifications from Bayti."]],
+      ["Something hasn’t reached the others", ["On the Household tab, tap the gear. The top line says if changes are still waiting to be shared. They go out once your phone is online."]],
+      ["I don’t get reminders", ["Reminders are set on each phone. Tap the gear on the Household tab and check “Reminders on this phone”, then check that iOS allows notifications from Bayti."]],
       ["Ask a question", ["Open an issue on GitHub. It’s public, so leave out names, amounts, email addresses and invite codes."]],
     ] as [string, string[]][],
     ask: "Ask on GitHub",

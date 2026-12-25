@@ -1,10 +1,11 @@
 import SwiftUI
 
-struct HomeView: View {
+/// Who lives here and what they share: documents, notes and the shopping list.
+struct HouseholdView: View {
     @Environment(Household.self) private var home
     @Environment(Navigator.self) private var navigator
     @Environment(\.dynamicTypeSize) private var size
-    private enum Place: Hashable { case household }
+    private enum Place: Hashable { case settings }
     @State private var path = NavigationPath()
 
     var body: some View {
@@ -12,7 +13,7 @@ struct HomeView: View {
             ScrollViewReader { scroll in
                 Page {
                     PageTitle(title: Text(verbatim: home.info.name)) {
-                        RoundButton(title: "Household", symbol: "gearshape.fill") { path.append(Place.household) }
+                        RoundButton(title: "Settings", symbol: "gearshape.fill") { path.append(Place.settings) }
                     }
                 } content: {
                     family
@@ -26,7 +27,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .navigationDestination(for: Place.self) { _ in HouseholdView() }
+            .navigationDestination(for: Place.self) { _ in SettingsView() }
         }
     }
 
