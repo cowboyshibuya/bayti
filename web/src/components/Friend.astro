@@ -1,0 +1,74 @@
+---
+// The household: ordinary things from home, each with a face. Drawn around 0,0.
+interface Props { kind: "house" | "carton" | "bill" | "plant" | "toast" | "kettle" | "key"; x?: number; y?: number; scale?: number; turn?: number; asleep?: boolean; delay?: number }
+const { kind, x = 0, y = 0, scale = 1, turn = 0, asleep = false, delay = 0 } = Astro.props;
+const faces = { house: [0, 34, 1.25], carton: [0, 26, 1], bill: [0, 20, 1.05], plant: [0, 50, .85], toast: [0, 6, 1], kettle: [-4, 14, 1], key: [0, -34, .75] } as const;
+const [fx, fy, fs] = faces[kind];
+const dark = "#2B2145";
+---
+<g transform={`translate(${x} ${y}) rotate(${turn}) scale(${scale})`}>
+  <g class="bob" style={`animation-delay:${-delay}s`}>
+    {kind === "house" && (
+      <g>
+        <path d="M-58 104v20M58 104v20" stroke="#4A3B78" stroke-width="22" stroke-linecap="round" />
+        <path d="M58-92v-34" stroke="#E8854A" stroke-width="30" stroke-linecap="round" />
+        <rect x="-98" y="-52" width="196" height="164" rx="46" fill="#9A87E8" />
+        <path d="M-122-28 0-124 122-28" fill="#9A87E8" stroke="#4A3B78" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M-98 40c-26 0-34-14-40-32M98 40c26 0 34-14 40-32" fill="none" stroke="#9A87E8" stroke-width="20" stroke-linecap="round" />
+      </g>
+    )}
+    {kind === "carton" && (
+      <g>
+        <path d="M-24 86v14M24 86v14" stroke="#1F63B8" stroke-width="16" stroke-linecap="round" />
+        <path d="M-36-96h72v26h-72z" fill="#1F63B8" stroke="#1F63B8" stroke-width="10" stroke-linejoin="round" />
+        <path d="M-36-70h72l22 38v106a14 14 0 0 1-14 14h-88a14 14 0 0 1-14-14V-32z" fill="#7DB8F5" stroke="#7DB8F5" stroke-width="8" stroke-linejoin="round" />
+        <path d="M-58-32h116" stroke="#fff" stroke-width="10" />
+        <path d="M58 24c18-2 24-14 26-28" fill="none" stroke="#7DB8F5" stroke-width="14" stroke-linecap="round" />
+      </g>
+    )}
+    {kind === "bill" && (
+      <g>
+        <path d="M-28 58v16M28 58v16" stroke="#B93A2B" stroke-width="16" stroke-linecap="round" />
+        <rect x="-84" y="-56" width="168" height="118" rx="26" fill="#FF7A5C" />
+        <path d="M-70-42-12-4q12 8 24 0l58-38" fill="none" stroke="#D94F37" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M-84 14c-16 0-24 12-24 24" fill="none" stroke="#FF7A5C" stroke-width="14" stroke-linecap="round" />
+      </g>
+    )}
+    {kind === "plant" && (
+      <g>
+        <path d="M0 12V-40" stroke="#1E8A55" stroke-width="12" stroke-linecap="round" />
+        <path d="M0-30c-50 6-70-24-68-58 40-2 68 18 68 58ZM0-36c6-52 36-74 72-70 2 44-24 72-72 70ZM0-58c-28-22-30-56-8-82 28 20 34 54 8 82Z" fill="#43C184" />
+        <path d="M-52 14H52L40 84a16 16 0 0 1-16 14h-48a16 16 0 0 1-16-14Z" fill="#F2935A" stroke="#F2935A" stroke-width="8" stroke-linejoin="round" />
+        <path d="M-58 12H58" stroke="#D9723A" stroke-width="20" stroke-linecap="round" />
+      </g>
+    )}
+    {kind === "toast" && (
+      <g>
+        <path d="M-24 60v14M24 60v14" stroke="#B8781E" stroke-width="15" stroke-linecap="round" />
+        <path d="M-58-10c-24-8-22-56 18-56h80c40 0 42 48 18 56v58a16 16 0 0 1-16 16h-84a16 16 0 0 1-16-16Z" fill="#FFDD94" stroke="#D99A3C" stroke-width="13" stroke-linejoin="round" />
+        <path d="M66 10c16 2 24-6 28-18" fill="none" stroke="#D99A3C" stroke-width="13" stroke-linecap="round" />
+      </g>
+    )}
+    {kind === "kettle" && (
+      <g>
+        <path d="M-44-34c0-60 88-60 88 0" fill="none" stroke="#0B7F69" stroke-width="13" stroke-linecap="round" />
+        <path d="M54 26c24-4 28-28 50-34" fill="none" stroke="#2DBFA3" stroke-width="22" stroke-linecap="round" />
+        <path d="M-52-32h104l18 84a18 18 0 0 1-18 20H-52a18 18 0 0 1-18-20Z" fill="#2DBFA3" stroke="#2DBFA3" stroke-width="10" stroke-linejoin="round" />
+        <path d="M-52-34h104" stroke="#0B7F69" stroke-width="14" stroke-linecap="round" />
+      </g>
+    )}
+    {kind === "key" && (
+      <g>
+        <path d="M0 0v92M0 58h26M0 86h20" stroke="#F2A600" stroke-width="20" stroke-linecap="round" fill="none" />
+        <circle cy="-34" r="48" fill="#FFC64A" /><circle cy="-72" r="9" fill="#fff" />
+      </g>
+    )}
+    <g transform={`translate(${fx} ${fy}) scale(${fs})`}>
+      <g fill="#fff" opacity=".28"><circle cx="-33" cy="12" r="8" /><circle cx="33" cy="12" r="8" /></g>
+      {asleep
+        ? <path d="M-27-3q8 8 16 0M11-3q8 8 16 0" fill="none" stroke={dark} stroke-width="5" stroke-linecap="round" />
+        : <g class="blink" style={`animation-delay:${-delay * 1.7}s`}><ellipse cx="-18" cy="-3" rx="5.5" ry="8" fill={dark} /><ellipse cx="18" cy="-3" rx="5.5" ry="8" fill={dark} /></g>}
+      <path d={asleep ? "M-6 13q6 6 12 0" : "M-10 11q10 12 20 0"} fill="none" stroke={dark} stroke-width="5" stroke-linecap="round" />
+    </g>
+  </g>
+</g>

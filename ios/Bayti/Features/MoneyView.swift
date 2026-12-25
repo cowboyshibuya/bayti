@@ -1,0 +1,168 @@
+import Charts
+import SwiftUI
+
+struct MoneyView: View {
+    enum Section: Hashable { case expenses, bills }
+    @Environment(Household.self) private var home
+    @Environment(Navigator.self) private var navigator
+    @State private var section = Section.expenses
+    @State private var month = Date.now
+    @State private var open = false
+    private let cal = Calendar.current
+
+    var body: some View {
+        Page {
+            PageTitle(title: Text(month.formatted(isThisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year()).capitalizedFirst)) {
+                RoundButton(title: "Previous month", symbol: "chevron.left") { move(-1) }
+                RoundButton(title: "Next month", symbol: "chevron.right") { move(1) }.disabled(isThisMonth).opacity(isThisMonth ? 0.35 : 1)
+            }
+        } content: {
+            summary
+            Segments(selection: $section, options: [(.expenses, "Expenses"), (.bills, "Bills")])
+            if section == .expenses { expenses.transition(.blurReplace) } else { bills.transition(.blurReplace) }
+        }
+    }
+
+    private var isThisMonth: Bool { cal.isDate(month, equalTo: .now, toGranularity: .month) }
+    private var isThisYear: Bool { cal.isDate(month, equalTo: .now, toGranularity: .year) }
+    private func move(_ months: Int) {
+        withAnimation(.morph) { month = min(cal.date(byAdding: .month, value: months, to: month)!, .now) }
+    }
+
+    // MARK: Summary
+
+    private var summary: some View {
+        let spent = home.spent(in: month), slices = home.breakdown(in: month)
+        return VStack(spacing: 20) {
+            VStack(spacing: 6) {
+                MoneyText(spent, size: 60)
+                caption.font(.subheadline.weight(.medium)).foregroundStyle(Color.inkSoft).multilineTextAlignment(.center)
+            }
+            if let budget = home.budget {
+                Bar(fraction: NSDecimalNumber(decimal: spent / budget).doubleValue, height: 12, tint: spent > budget ? .urgent : Hue.orange)
+            }
+            if !slices.isEmpty {
+                if open { Breakdown(slices: slices, month: month, total: spent).transition(.blurReplace) }
+                Button { withAnimation(.morph) { open.toggle() } } label: {
+                    HStack(spacing: 6) {
+                        Text(open ? "Hide breakdown" : "See breakdown").contentTransition(.opacity)
+                        Image(systemName: "chevron.down").font(.footnote.weight(.bold)).rotationEffect(.degrees(open ? 180 : 0))
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.inkSoft).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(.press)
+            }
+        }
+        .padding(.horizontal, 18).padding(.top, 28).padding(.bottom, slices.isEmpty ? 28 : 8)
+        .frame(maxWidth: .infinity).card(30)
+    }
+
+    private var caption: Text {
+        guard isThisMonth else { return Text("spent in \(month.formatted(.dateTime.month(.wide).year()))") }
+        guard let budget = home.budget else { return Text("spent this month") }
+        let left = budget - home.spent
+        return left >= 0
+            ? Text("spent this month, \(home.wholeMoney(left)) left of \(home.wholeMoney(budget))")
+            : Text("spent this month, \(home.wholeMoney(-left)) over \(home.wholeMoney(budget))")
+    }
+
+    // MARK: Lists
+
+    @ViewBuilder private var expenses: some View {
+        let list = home.expenses(in: month)
+        if list.isEmpty {
+            EmptyState(symbol: "creditcard.fill", tint: AddKind.expense.tint,
+                       others: [(ExpenseCategory.groceries.symbol, ExpenseCategory.groceries.tint), (ExpenseCategory.eatingOut.symbol, ExpenseCategory.eatingOut.tint)],
+                       title: isThisMonth ? Text("No expenses yet") : Text("No expenses in \(month.formatted(.dateTime.month(.wide)))"),
+                       text: isThisMonth ? "Add what you buy, and see where the money goes." : "Found an old receipt? You can still add it.",
+                       button: home.role.canEditMoney ? "Add an expense" : nil) {
+                if !isThisMonth { navigator.expenseDate = cal.date(byAdding: .day, value: -1, to: cal.dateInterval(of: .month, for: month)!.end) }
+                navigator.editing = .add(.expense)
+            }
+        }
+        let days = Dictionary(grouping: list) { cal.startOfDay(for: $0.spentOn.date) }
+        VStack(spacing: 28) {
+            ForEach(days.keys.sorted(by: >), id: \.self) { d in
+                let title: LocalizedStringKey = cal.isDateInToday(d) ? "Today" : cal.isDateInYesterday(d) ? "Yesterday"
+                    : "\(d.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalizedFirst)"
+                Panel(title: title) {
+                    Text(home.money(days[d]!.reduce(0) { $0 + $1.amount })).monospacedDigit()
+                } content: {
+                    ForEach(days[d]!.reversed()) { e in
+                        Row(symbol: e.kind.symbol, tint: e.kind.tint, title: e.note.isEmpty ? Text(e.kind.label) : Text(e.note),
+                            detail: e.note.isEmpty ? nil : Text(e.kind.label)) {
+                            Text(home.money(e.amount)).font(.body.weight(.semibold)).monospacedDigit().lineLimit(1).foregroundStyle(Color.ink)
+                            if let payer = home.member(e.paidBy) { Avatar(member: payer, size: 24) }
+                        }
+                        .opens(.expense(e), if: home.role.canEditMoney)
+                        if e.id != days[d]!.first?.id { RowDivider() }
+                    }
+                }
+            }
+        }
+    }
+
+    private var bills: some View {
+        VStack(spacing: 28) {
+            let paid = home.billsPaid(in: month).sorted { $0.paidAt! > $1.paidAt! }
+            if home.unpaidBills.isEmpty {
+                EmptyState(symbol: "checkmark", tint: Hue.green, others: [("bolt.fill", Hue.yellow), ("house.fill", Hue.blue)],
+                           title: Text("Nothing to pay"), text: "Add a bill once, and get a reminder before it's due.",
+                           button: home.role.canEditMoney ? "Add a bill" : nil) { navigator.editing = .add(.bill) }
+            } else { Panel("To pay") { Divided { ForEach(home.unpaidBills) { BillRow(bill: $0) } } } }
+            if !paid.isEmpty { Panel("Paid") { Divided { ForEach(paid) { BillRow(bill: $0) } } } }
+        }
+    }
+}
+
+/// Where the month went: a ring, then the same colours named with their amounts.
+private struct Breakdown: View {
+    @Environment(Household.self) private var home
+    let slices: [Household.Slice]
+    let month: Date
+    let total: Decimal
+
+    private func tint(_ s: Household.Slice) -> Color { ExpenseCategory(rawValue: s.id)?.tint ?? Hue.red }
+    private func share(_ s: Household.Slice) -> Double { total == 0 ? 0 : NSDecimalNumber(decimal: s.amount / total).doubleValue }
+    /// Always the same order round the ring, so neighbouring colours stay easy to tell apart.
+    private var ring: [Household.Slice] {
+        let order = ExpenseCategory.allCases.filter { $0 != .other }.map(\.rawValue) + ["bills", "other"]
+        return slices.sorted { (order.firstIndex(of: $0.id) ?? 99) < (order.firstIndex(of: $1.id) ?? 99) }
+    }
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Chart(ring) { s in
+                SectorMark(angle: .value("Amount", NSDecimalNumber(decimal: s.amount).doubleValue), innerRadius: .ratio(0.7), angularInset: 1.5)
+                    .cornerRadius(4).foregroundStyle(tint(s))
+            }
+            .frame(height: 170).padding(.vertical, 6).accessibilityHidden(true)
+            VStack(spacing: 4) {
+                ForEach(slices) { s in
+                    SideBySide {
+                        HStack(spacing: 12) { Disc(symbol: s.symbol, tint: tint(s), size: 32); Text(s.label).fontWeight(.semibold) }
+                    } trailing: {
+                        Text(share(s), format: .percent.precision(.fractionLength(0))).foregroundStyle(Color.inkSoft)
+                        Text(home.money(s.amount)).fontWeight(.semibold).lineLimit(1)
+                    }
+                    .font(.subheadline).monospacedDigit().foregroundStyle(Color.ink).frame(minHeight: 44)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            let payers = home.allMembers.filter { home.spent(by: $0, in: month) > 0 }
+            if payers.count > 0 {
+                VStack(spacing: 4) {
+                    RowDivider(inset: 0).padding(.bottom, 8)
+                    ForEach(payers) { m in
+                        HStack(spacing: 12) {
+                            Avatar(member: m, size: 32).accessibilityHidden(true)
+                            Text("\(m.name) paid \(home.wholeMoney(home.spent(by: m, in: month)))").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                }
+            }
+        }
+    }
+}

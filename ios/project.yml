@@ -1,0 +1,102 @@
+name: Bayti
+options:
+  bundleIdPrefix: com.cowboyshibuya
+  deploymentTarget: { iOS: "26.1" }
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift.git
+    from: 2.56.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_EMIT_LOC_STRINGS: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: X9A3WYS8ZQ
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Bayti:
+    type: application
+    platform: iOS
+    sources: [Bayti, Shared]
+    preBuildScripts:
+      - name: Check the server address
+        script: sh "$SRCROOT/scripts/check-server.sh"
+        basedOnDependencyAnalysis: false
+    dependencies:
+      - package: Supabase
+      - target: BaytiWidgets
+    entitlements:
+      path: Bayti/Resources/Bayti.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.cowboyshibuya.bayti]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cowboyshibuya.bayti
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Bayti
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+    info:
+      path: Bayti/Resources/Info.plist
+      properties:
+        CFBundleLocalizations: [en, fr]
+        UILaunchScreen: {}
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_KEY: $(SUPABASE_KEY)
+        UIBackgroundModes: [fetch]
+        NSCameraUsageDescription: Bayti uses the camera to scan documents.
+        # Helps Siri hear the name.
+        INAlternativeAppNames:
+          - { INAlternativeAppName: Bayti, INAlternativeAppNamePronunciationHint: bay tee }
+        BGTaskSchedulerPermittedIdentifiers: [com.cowboyshibuya.bayti.refresh]
+        ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        CFBundleDisplayName: Bayti
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  BaytiWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - BaytiWidgets
+      - Shared
+      - path: Bayti/Resources/Localizable.xcstrings
+    entitlements:
+      path: BaytiWidgets/BaytiWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.cowboyshibuya.bayti]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cowboyshibuya.bayti.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGETS
+    info:
+      path: BaytiWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Bayti
+        CFBundleLocalizations: [en, fr]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  BaytiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [BaytiTests]
+    dependencies:
+      - target: Bayti
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Bayti:
+    build: { targets: { Bayti: all } }
+    test: { targets: [BaytiTests] }

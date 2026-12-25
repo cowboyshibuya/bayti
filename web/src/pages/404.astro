@@ -1,0 +1,15 @@
+---
+import Friend from "../components/Friend.astro";
+import Base from "../layouts/Base.astro";
+import { copy, url } from "../copy";
+const langs = ["en", "fr"] as const;
+---
+<Base lang="en" title="Bayti" description={copy.en.notFound.text} listed={false}>
+  <div class="gone">
+    <svg viewBox="-150 -150 300 280" width="230" aria-hidden="true"><Friend kind="house" asleep /></svg>
+    {langs.map((l, i) => <section lang={l}>{i ? <h2>{copy[l].notFound.title}</h2> : <h1>{copy[l].notFound.title}</h1>}<p>{copy[l].notFound.text}</p><a class:list={["pill", { quiet: i }]} href={url(l)}>{copy[l].notFound.back}</a></section>)}
+  </div>
+</Base>
+<style>
+  .gone { text-align: center; padding: 40px 20px 110px; } section { margin-top: 28px; } h1 { font-size: 44px; } h2 { font-size: 30px; margin-top: 44px; } p { margin: 10px 0 20px; }
+</style>
