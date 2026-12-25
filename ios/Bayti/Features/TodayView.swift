@@ -187,7 +187,8 @@ struct EventRow: View {
             if let m = home.member(event.memberId) { Avatar(member: m) }
         }
         .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 60)
-        .opens(.event(occurrence), if: home.role.canEdit)
+        .opens(.event(occurrence))
+        .swipeToDelete(.event(occurrence), if: home.role.canEdit)
     }
 }
 
@@ -219,9 +220,10 @@ struct ChoreRow: View {
                 if let m = home.member(chore.memberId) { Avatar(member: m) }
             }
             .frame(minHeight: 44)
-            .opens(.chore(chore), if: home.role.canEdit)
+            .opens(.chore(chore))
         }
         .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8).frame(minHeight: 60)
+        .swipeToDelete(.chore(chore), if: home.role.canEdit)
     }
 }
 
@@ -253,9 +255,10 @@ struct BillRow: View {
                     .foregroundStyle(bill.isPaid ? Color.inkSoft : Color.ink)
             }
             .frame(minHeight: 44)
-            .opens(.bill(bill), if: home.role.canEditMoney)
+            .opens(.bill(bill))
         }
         .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8).frame(minHeight: 60)
+        .swipeToDelete(.bill(bill), if: home.role.canEditMoney)
     }
 }
 

@@ -36,6 +36,7 @@ struct DocumentsView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(documents) { document in
                             NavigationLink { DocumentView(id: document.id) } label: { DocumentRow(document: document) }.buttonStyle(.press)
+                                .swipeToDelete(.document(document), if: home.role.canEditMoney)
                             if document.id != documents.last?.id { RowDivider() }
                         }
                     }

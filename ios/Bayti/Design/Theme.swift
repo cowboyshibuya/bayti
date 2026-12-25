@@ -25,6 +25,7 @@ extension Animation {
 
 /// A main page: big title, round buttons beside it, content that fades out under the status bar.
 struct Page<Header: View, Content: View>: View {
+    @Environment(Navigator.self) private var navigator
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
     var body: some View {
@@ -35,6 +36,7 @@ struct Page<Header: View, Content: View>: View {
         }
         .tapDismissesKeyboard()
         .scrollDismissesKeyboard(.interactively)
+        .onScrollPhaseChange { _, phase in if phase == .interacting, navigator.swiped != nil { navigator.swiped = nil } }
         .scrollIndicators(.hidden)
         .mask {
             VStack(spacing: 0) {

@@ -249,7 +249,6 @@ struct BillForm: View {
     @State private var name = ""
     @State private var date = Date.now
     @State private var repeats: Repeat?
-    @State private var reading = false
 
     init(existing: Bill? = nil) {
         self.existing = existing
@@ -274,21 +273,8 @@ struct BillForm: View {
                     DatePicker("Due", selection: $date, displayedComponents: .date).labelsHidden()
                 }
                 if let document, !typingName {
-                    Button { reading = true } label: {
-                        Row(symbol: document.kind.symbol, tint: document.kind.tint, title: Text(document.title), detail: Text("Document")) { Chevron() }
-                            .background(Color.well, in: .rect(cornerRadius: 22))
-                    }
-                    .buttonStyle(.press).transition(.blurReplace)
+                    DocumentLink(document: document).transition(.blurReplace)
                 }
-            }
-        }
-        .sheet(isPresented: $reading) {
-            if let document {
-                NavigationStack {
-                    DocumentView(id: document.id, canEdit: false)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark", role: .close) { reading = false } } }
-                }
-                .fontDesign(.rounded)
             }
         }
     }

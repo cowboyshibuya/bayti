@@ -52,7 +52,7 @@ struct MoneyView: View {
                 Bar(fraction: NSDecimalNumber(decimal: spent / budget).doubleValue, height: 12, tint: spent > budget ? .urgent : Hue.orange)
             }
             if !slices.isEmpty {
-                if open { Breakdown(slices: slices, month: month, total: spent).transition(.blurReplace) }
+                if open { Breakdown(slices: slices, period: .init(date: month, unit: .month), total: spent).transition(.blurReplace) }
                 Button { withAnimation(.morph) { open.toggle() } } label: {
                     HStack(spacing: 6) {
                         Text(open ? "Hide breakdown" : "See breakdown").contentTransition(.opacity)
@@ -131,17 +131,31 @@ struct ExpenseDays: View {
                     Text(home.money(days[d]!.reduce(0) { $0 + $1.amount })).monospacedDigit()
                 } content: {
                     ForEach(days[d]!.reversed()) { e in
-                        Row(symbol: e.kind.symbol, tint: e.kind.tint, title: e.note.isEmpty ? Text(e.kind.label) : Text(e.note),
-                            detail: e.note.isEmpty ? nil : Text(e.kind.label)) {
-                            Text(home.money(e.amount)).font(.body.weight(.semibold)).monospacedDigit().lineLimit(1).foregroundStyle(Color.ink)
-                            if let payer = home.member(e.paidBy) { Avatar(member: payer, size: 24) }
-                        }
-                        .opens(.expense(e), if: home.role.canEditMoney)
+                        ExpenseRow(expense: e)
                         if e.id != days[d]!.first?.id { RowDivider() }
                     }
                 }
             }
         }
+    }
+}
+
+struct ExpenseRow: View {
+    @Environment(Household.self) private var home
+    let expense: Expense
+    /// Says the day instead of the category, for a list that is all one category.
+    var showsDay = false
+    private var detail: Text? {
+        if showsDay { return Text(verbatim: expense.spentOn.date.formatted(.dateTime.weekday().day().month()).capitalizedFirst) }
+        return expense.note.isEmpty ? nil : Text(expense.kind.label)
+    }
+    var body: some View {
+        Row(symbol: expense.kind.symbol, tint: expense.kind.tint, title: expense.note.isEmpty ? Text(expense.kind.label) : Text(expense.note), detail: detail) {
+            Text(home.money(expense.amount)).font(.body.weight(.semibold)).monospacedDigit().lineLimit(1).foregroundStyle(Color.ink)
+            if let payer = home.member(expense.paidBy) { Avatar(member: payer, size: 24) }
+        }
+        .opens(.expense(expense))
+        .swipeToDelete(.expense(expense), if: home.role.canEditMoney)
     }
 }
 
@@ -159,9 +173,10 @@ extension [Household.Slice] {
 /// Where the month went: a ring, then the same colours named with their amounts.
 struct Breakdown: View {
     @Environment(Household.self) private var home
+    @Environment(Navigator.self) private var navigator
     let slices: [Household.Slice]
     /// Also says who paid, when it's about one month.
-    var month: Date?
+    let period: Household.Period
     let total: Decimal
 
     private func share(_ s: Household.Slice) -> Double { total == 0 ? 0 : NSDecimalNumber(decimal: s.amount / total).doubleValue }
@@ -175,23 +190,26 @@ struct Breakdown: View {
             .frame(height: 170).padding(.vertical, 6).accessibilityHidden(true)
             VStack(spacing: 4) {
                 ForEach(slices) { s in
-                    SideBySide {
-                        HStack(spacing: 12) { Disc(symbol: s.symbol, tint: s.tint, size: 32); Text(s.label).fontWeight(.semibold) }
-                    } trailing: {
-                        Text(share(s), format: .percent.precision(.fractionLength(0))).foregroundStyle(Color.inkSoft)
-                        Text(home.money(s.amount)).fontWeight(.semibold).lineLimit(1)
+                    Button { navigator.editing = .category(s.id, period) } label: {
+                        SideBySide {
+                            HStack(spacing: 12) { Disc(symbol: s.symbol, tint: s.tint, size: 32); Text(s.label).fontWeight(.semibold) }
+                        } trailing: {
+                            Text(share(s), format: .percent.precision(.fractionLength(0))).foregroundStyle(Color.inkSoft)
+                            Text(home.money(s.amount)).fontWeight(.semibold).lineLimit(1)
+                            Chevron()
+                        }
+                        .font(.subheadline).monospacedDigit().foregroundStyle(Color.ink).frame(minHeight: 44).contentShape(.rect)
                     }
-                    .font(.subheadline).monospacedDigit().foregroundStyle(Color.ink).frame(minHeight: 44)
-                    .accessibilityElement(children: .combine)
+                    .buttonStyle(.press).accessibilityHint("Shows what it's made of")
                 }
             }
-            if let month, case let payers = home.allMembers.filter({ home.spent(by: $0, in: month) > 0 }), !payers.isEmpty {
+            if period.unit == .month, case let payers = home.allMembers.filter({ home.spent(by: $0, in: period.date) > 0 }), !payers.isEmpty {
                 VStack(spacing: 4) {
                     RowDivider(inset: 0).padding(.bottom, 8)
                     ForEach(payers) { m in
                         HStack(spacing: 12) {
                             Avatar(member: m, size: 32).accessibilityHidden(true)
-                            Text("\(m.name) paid \(home.wholeMoney(home.spent(by: m, in: month)))").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
+                            Text("\(m.name) paid \(home.wholeMoney(home.spent(by: m, in: period.date)))").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                             Spacer(minLength: 0)
                         }
                         .frame(minHeight: 44)

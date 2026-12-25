@@ -44,6 +44,16 @@
         }
       }
     },
+    "%@ in %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en %2$@"
+          }
+        }
+      }
+    },
     "%@ is already on the list." : {
       "localizations" : {
         "fr" : {
@@ -620,6 +630,16 @@
         }
       }
     },
+    "Added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajout"
+          }
+        }
+      }
+    },
     "Added %@ for %@." : {
       "localizations" : {
         "fr" : {
@@ -1176,6 +1196,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer cette maison ?"
+          }
+        }
+      }
+    },
+    "Deleted" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimé"
           }
         }
       }
@@ -2570,6 +2600,16 @@
         }
       }
     },
+    "Paid on" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payée le"
+          }
+        }
+      }
+    },
     "Paid this morning" : {
       "localizations" : {
         "fr" : {
@@ -3020,12 +3060,32 @@
         }
       }
     },
+    "Shows the details" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les détails"
+          }
+        }
+      }
+    },
     "Shows the number pad" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche le pavé numérique"
+          }
+        }
+      }
+    },
+    "Shows what it's made of" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche ce qui la compose"
           }
         }
       }
@@ -3136,6 +3196,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Début"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statut"
           }
         }
       }
@@ -3350,6 +3420,16 @@
         }
       }
     },
+    "Time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure"
+          }
+        }
+      }
+    },
     "To pay" : {
       "localizations" : {
         "fr" : {
@@ -3466,6 +3546,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer les rappels"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
           }
         }
       }

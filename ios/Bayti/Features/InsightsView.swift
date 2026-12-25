@@ -116,7 +116,7 @@ struct InsightsView: View {
 
     private func categories(_ total: Household.YearTotal) -> some View {
         Panel("Where it went") {
-            Breakdown(slices: total.slices, total: total.spent).padding(18)
+            Breakdown(slices: total.slices, period: .init(date: year, unit: .year), total: total.spent).padding(18)
         }
     }
 }
@@ -189,7 +189,7 @@ struct MonthView: View {
                         MoneyText(spent, size: 52)
                         Text("spent in \(name)").font(.subheadline.weight(.medium)).foregroundStyle(Color.inkSoft)
                     }
-                    if !slices.isEmpty { Breakdown(slices: slices, month: month, total: spent) }
+                    if !slices.isEmpty { Breakdown(slices: slices, period: .init(date: month, unit: .month), total: spent) }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 28).frame(maxWidth: .infinity).card(30)
                 if !paid.isEmpty { Panel("Bills paid") { Divided { ForEach(paid) { BillRow(bill: $0) } } } }

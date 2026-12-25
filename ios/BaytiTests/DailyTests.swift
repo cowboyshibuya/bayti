@@ -58,6 +58,50 @@ struct DailyTests {
         #expect(home.year(now, now: now).months.last?.spent == 7, "dated ahead, but still in the total")
     }
 
+    @Test func whatACategoryIsMadeOf() {
+        spend(1000, day(2026, 3, 1)); spend(2000, day(2026, 3, 9)); spend(400, day(2026, 3, 9), "transport"); spend(300, day(2026, 5, 2))
+        spend(50, day(2026, 3, 5), "from a newer version")
+        var paid = bill(day(2026, 3, 1)); paid.paidAt = day(2026, 3, 2)
+        home.save(paid); home.save(bill(day(2026, 3, 20)))
+        let march = Household.Period(date: day(2026, 3, 20), unit: .month), year = Household.Period(date: day(2026, 1, 1), unit: .year)
+        #expect(home.items(in: "groceries", during: march).expenses.map(\.amountCents) == [2000, 1000])
+        #expect(home.items(in: "groceries", during: year).total == 33)
+        #expect(home.items(in: "bills", during: march).bills.map(\.id) == [paid.id])
+        for slice in home.breakdown(in: march.date) { #expect(home.items(in: slice.id, during: march).total == slice.amount) }
+    }
+
+    // MARK: Deleting
+
+    @Test func deletingCanBeUndone() {
+        spend(1000, day(2026, 3, 1))
+        let target = Navigator.Editing.expense(home.expenses[0])
+        #expect(!target.asksBeforeDeleting)
+        target.delete(in: home)
+        #expect(home.expenses.isEmpty && target.live(in: home) == nil)
+        target.restore(in: home)
+        #expect(home.expenses.map(\.amountCents) == [1000])
+        home.reload()
+        #expect(home.expenses.count == 1, "also after opening the app again")
+    }
+
+    @Test func whatEndsASeriesAsksFirst() {
+        var b = bill(day(2026, 3, 1), .monthly)
+        #expect(Navigator.Editing.bill(b).asksBeforeDeleting)
+        b.paidAt = day(2026, 3, 1)
+        #expect(!Navigator.Editing.bill(b).asksBeforeDeleting && !Navigator.Editing.bill(bill(day(2026, 3, 1))).asksBeforeDeleting)
+        #expect(Navigator.Editing.document(Document(householdId: home.info.id, title: "Lease", category: "contract")).asksBeforeDeleting)
+    }
+
+    @Test func detailsFollowAnEditedEvent() {
+        let event = Event(householdId: home.info.id, title: "Swim", startsAt: day(2026, 3, 2, 18), repeats: "weekly")
+        let third = Occurrence(event: event, start: day(2026, 3, 16, 18))
+        var moved = event; moved.startsAt = day(2026, 3, 3, 19, 30)
+        #expect(third.following(moved).start == day(2026, 3, 17, 19, 30))
+        #expect(Occurrence(event: event, start: day(2026, 4, 6, 18)).following(moved).start == day(2026, 4, 7, 19, 30), "past the clock change")
+        moved.repeats = nil
+        #expect(Occurrence(event: event, start: event.startsAt).following(moved).start == moved.startsAt)
+    }
+
     // MARK: Bills
 
     @Test func endOfMonthBillsComeBackToTheirDay() {

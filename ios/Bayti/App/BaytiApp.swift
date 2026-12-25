@@ -88,6 +88,7 @@ struct RootView: View {
             VStack(spacing: 0) { Spacer(minLength: 0); TabBar() }.ignoresSafeArea(.keyboard)
         }
         .tray($navigator.editing) { EditSheet(editing: $0) }
+        .overlay(alignment: .top) { UndoBanner().padding(.top, 4) }
         .onChange(of: Reminders.plan(for: home, settings: reminders.settings), initial: true) { _, plan in reminders.schedule(plan) }
         .onChange(of: reminders.isOn) { reminders.schedule(Reminders.plan(for: home, settings: reminders.settings)) }
         .alert("A change wasn't saved", isPresented: .init(get: { sync.refusedChange }, set: { sync.refusedChange = $0 })) {} message: {

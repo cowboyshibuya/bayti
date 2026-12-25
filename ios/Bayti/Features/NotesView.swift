@@ -16,6 +16,7 @@ struct NotesView: View {
             LazyVStack(spacing: 10) {
                 ForEach(notes) { note in
                     Button { navigator.editing = .note(note) } label: { NoteCard(note: note) }.buttonStyle(.press)
+                        .swipeToDelete(.note(note), if: home.role.canEdit, clips: false)
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: .infinity)

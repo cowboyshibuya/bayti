@@ -74,6 +74,21 @@ final class Household {
     }
     var spent: Decimal { spent(in: .now) }
 
+    /// A month or a year.
+    struct Period: Equatable {
+        let date: Date
+        let unit: Calendar.Component
+        func contains(_ day: Date) -> Bool { Calendar.current.isDate(day, equalTo: date, toGranularity: unit) }
+        var name: String { date.formatted(unit == .year ? .dateTime.year() : .dateTime.month(.wide).year()) }
+    }
+    /// What a slice of a breakdown is made of, latest first.
+    func items(in slice: Slice.ID, during period: Period) -> (expenses: [Expense], bills: [Bill], total: Decimal) {
+        let expenses = expenses.filter { $0.kind.rawValue == slice && period.contains($0.spentOn.date) }
+            .sorted { ($0.spentOn.date, $0.createdAt) > ($1.spentOn.date, $1.createdAt) }
+        let bills = slice != "bills" ? [] : bills.filter { $0.paidAt.map(period.contains) ?? false }.sorted { $0.paidAt! > $1.paidAt! }
+        return (expenses, bills, expenses.reduce(0) { $0 + $1.amount } + bills.reduce(0) { $0 + $1.amount })
+    }
+
     struct MonthTotal: Identifiable {
         /// Its first moment.
         let id: Date

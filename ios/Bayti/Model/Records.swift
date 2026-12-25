@@ -263,6 +263,14 @@ nonisolated struct Occurrence: Identifiable, Sendable {
     let start: Date
     var id: String { "\(event.id)-\(Int(start.timeIntervalSince1970))" }
     var end: Date? { event.endsAt.map { start.addingTimeInterval($0.timeIntervalSince(event.startsAt)) } }
+
+    /// The same turn once the event was changed: moving a series moves each of its turns.
+    func following(_ changed: Event) -> Occurrence {
+        let start = start.addingTimeInterval(changed.startsAt.timeIntervalSince(event.startsAt))
+        // Found rather than computed when it repeats, as a clock change can fall in between.
+        let near = changed.repeating == nil ? [] : changed.occurrences(in: DateInterval(start: start.addingTimeInterval(-43_200), duration: 86_400))
+        return near.min { abs($0.start.timeIntervalSince(start)) < abs($1.start.timeIntervalSince(start)) } ?? Occurrence(event: changed, start: start)
+    }
 }
 
 nonisolated struct Chore: Record {

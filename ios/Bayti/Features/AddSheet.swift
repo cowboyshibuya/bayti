@@ -59,52 +59,78 @@ struct EditSheet: View {
         case .invite: InviteTray()
         case .leave: LeaveTray()
         case .signOut: SignOutTray()
+        case .category(let id, let period): CategoryTray(id: id, period: period)
         default: EditTray(editing: editing)
         }
     }
 }
 
-/// Adds something new, or edits what a row opened. Choosing, filling in and deleting are steps of one tray.
-private struct EditTray: View {
+/// Adds something new, or shows what a row opened. Choosing, filling in and deleting are steps of one tray.
+struct EditTray: View {
     @Environment(Household.self) private var home
     @Environment(\.closeTray) private var dismiss
     @Environment(Navigator.self) private var navigator
-    let editing: Navigator.Editing
+    private let original: Navigator.Editing
+    /// Back to the list it was opened from, if there is one.
+    private let leave: (() -> Void)?
     @State private var kind: AddKind?
-    @State private var deleting = false
+    @State private var deleting: Bool
+    /// Past the details, in the form.
+    @State private var changing = false
 
-    init(editing: Navigator.Editing) {
-        self.editing = editing
+    init(editing: Navigator.Editing, leave: (() -> Void)? = nil) {
+        if case .delete(let target) = editing { original = target; _deleting = State(initialValue: true) }
+        else { original = editing; _deleting = State(initialValue: false) }
+        self.leave = leave
         _kind = State(initialValue: editing.kind)
     }
+    private var editing: Navigator.Editing { original.live(in: home) ?? original }
+    private var showsDetails: Bool { original.hasDetails && !changing }
+    private var allowed: Bool { switch kind { case .expense, .bill, .document: home.role.canEditMoney; default: home.role.canEdit } }
     private var isNew: Bool { switch editing { case .add, .menu: true; default: false } }
     private var title: LocalizedStringKey {
         guard let kind else { return "Add" }
         if deleting { return "Delete" }
+        if showsDetails { return "\(String(localized: kind.label))" }
         return isNew ? kind.newTitle : kind == .note ? "Note" : "Edit"
     }
 
     var body: some View {
         VStack(spacing: 0) {
             TrayHeader(title: Text(title), back: back) {
-                if !isNew, home.role.canEdit, !deleting { TrayIcon(label: "Delete", symbol: "trash") { hideKeyboard(); withAnimation(.morph) { deleting = true } } }
+                if !isNew, !original.hasDetails, allowed, !deleting { TrayIcon(label: "Delete", symbol: "trash") { hideKeyboard(); withAnimation(.morph) { deleting = true } } }
             }
             ZStack(alignment: .top) {
                 if let kind {
                     // Stays in place while asking, so changing your mind loses nothing you typed.
-                    form(kind).id(kind).transition(.blurReplace)
+                    step(kind).transition(.blurReplace)
                         .frame(height: deleting ? 0 : nil, alignment: .top).clipped()
                         .opacity(deleting ? 0 : 1).allowsHitTesting(!deleting).accessibilityHidden(deleting)
                 } else { AddMenu { picked in withAnimation(.morph) { kind = picked } }.transition(.blurReplace) }
                 if deleting { question.transition(.blurReplace) }
             }
         }
+        // Someone else deleted it.
+        .onChange(of: original.live(in: home) == nil) { _, gone in if gone { finish() } }
     }
+
+    @ViewBuilder private func step(_ kind: AddKind) -> some View {
+        if showsDetails {
+            DetailsView(editing: editing, canEdit: allowed) { withAnimation(.morph) { changing = true } } delete: { withAnimation(.morph) { deleting = true } }
+        } else if original.hasDetails {
+            // Saving leads back to the details, which show what changed.
+            form(kind).id(kind).environment(\.closeTray, CloseTray(action: showDetails))
+        } else { form(kind).id(kind) }
+    }
+
+    private func showDetails() { hideKeyboard(); withAnimation(.morph) { changing = false } }
+    private func finish() { if let leave { leave() } else { dismiss() } }
 
     private var back: (() -> Void)? {
         if deleting { return { withAnimation(.morph) { deleting = false } } }
         if case .menu = editing, kind != nil { return { hideKeyboard(); withAnimation(.morph) { kind = nil } } }
-        return nil
+        if changing { return showDetails }
+        return leave
     }
 
     @ViewBuilder private func form(_ kind: AddKind) -> some View {
@@ -120,10 +146,10 @@ private struct EditTray: View {
     }
 
     private var question: some View {
-        Confirm(symbol: "trash.fill", title: Text("Delete this for everyone?"), message: repeats ? Text("This also stops it from repeating.") : nil) {
+        Confirm(symbol: "trash.fill", title: Text("Delete this for everyone?"), message: editing.stopsRepeating ? Text("This also stops it from repeating.") : nil) {
             if case .event(let o) = editing, o.event.repeating != nil {
-                BigButton(title: "Only this one", kind: .danger) { withAnimation(.morph) { home.remove(o, andLater: false) }; dismiss() }
-                BigButton(title: "This one and all later ones", kind: .danger) { withAnimation(.morph) { home.remove(o, andLater: true) }; dismiss() }
+                BigButton(title: "Only this one", kind: .danger) { withAnimation(.morph) { home.remove(o, andLater: false) }; finish() }
+                BigButton(title: "This one and all later ones", kind: .danger) { withAnimation(.morph) { home.remove(o, andLater: true) }; finish() }
                 BigButton(title: "The whole series", kind: .danger, action: delete)
             } else {
                 BigButton(title: "Delete", kind: .danger, action: delete)
@@ -132,28 +158,9 @@ private struct EditTray: View {
         }
     }
 
-    private var repeats: Bool {
-        switch editing {
-        case .bill(let b): b.repeating != nil && !b.isPaid
-        case .chore(let c): c.repeating != nil && !c.isDone
-        default: false
-        }
-    }
-
     private func delete() {
-        withAnimation(.morph) {
-            switch editing {
-            case .expense(let r): home.delete(r)
-            case .bill(let r): home.delete(r)
-            case .event(let r): home.delete(r.event)
-            case .chore(let r): home.delete(r)
-            case .item(let r): home.delete(r)
-            case .document(let r): home.delete(r)
-            case .note(let r): home.delete(r)
-            default: break
-            }
-        }
-        dismiss()
+        withAnimation(.morph) { editing.delete(in: home) }
+        finish()
     }
 }
 

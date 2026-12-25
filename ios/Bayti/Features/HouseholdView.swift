@@ -112,5 +112,6 @@ struct ShoppingRow: View {
                 .opens(.item(item), if: opens && home.role.canEdit)
         }
         .padding(.horizontal, 8)
+        .swipeToDelete(.item(item), if: home.role.canEdit)
     }
 }
