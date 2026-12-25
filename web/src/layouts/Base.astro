@@ -1,0 +1,102 @@
+---
+import "@fontsource-variable/gabarito/wght.css";
+import "@fontsource-variable/inter/wght.css";
+import Mark from "../components/Mark.astro";
+import { copy, repo, url, type Lang } from "../copy";
+interface Props { lang: Lang; page?: string; title: string; description: string; listed?: boolean }
+const { lang, page = "", title, description, listed = true } = Astro.props;
+const t = copy[lang], other: Lang = lang === "en" ? "fr" : "en";
+const abs = (path: string) => new URL(path, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {listed ? (
+      <Fragment>
+        <link rel="canonical" href={abs(url(lang, page))} />
+        <link rel="alternate" hreflang="en" href={abs(url("en", page))} />
+        <link rel="alternate" hreflang="fr" href={abs(url("fr", page))} />
+        <link rel="alternate" hreflang="x-default" href={abs(url("en", page))} />
+        <meta property="og:url" content={abs(url(lang, page))} />
+      </Fragment>
+    ) : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs(`/social-${lang}.png`)} />
+    <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_GB"} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.nav.skip}</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={url(lang)} aria-label={t.nav.home}><Mark size={26} />Bayti</a>
+        <nav>
+          <a class="wide" href={`${url(lang)}#features`}>{t.nav.features}</a>
+          <a class="wide" href={url(lang, "privacy/")}>{t.nav.privacy}</a>
+          <a class="wide" href={`${url(lang)}#questions`}>{t.nav.questions}</a>
+        </nav>
+        <a class="pill quiet small" href={url(other, page)} lang={other} hreflang={other}>{t.nav.other}</a>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <div><a class="brand" href={url(lang)} aria-label={t.nav.home}><Mark size={26} />Bayti</a><p>{t.footer.note}</p></div>
+        <ul>
+          <li><a href={url(lang, "help/")}>{t.nav.help}</a></li>
+          <li><a href={url(lang, "privacy/")}>{t.nav.privacy}</a></li>
+          <li><a href={repo}>{t.footer.code}</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+<style is:global>
+  :root {
+    --ink: #121110; --text: #474541; --soft: #6b6761; --line: #f0eeea; --wash: #faf8f5; --well: #f3f0eb;
+    --violet: #6344c9; --orange: #b4560f; --green: #1c7a3e; --blue: #1d66bd; --red: #c2402c;
+    --display: "Gabarito Variable", ui-rounded, system-ui, sans-serif; --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--text); font: 400 17px/1.55 "Inter Variable", system-ui, sans-serif; letter-spacing: -.011em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; color: var(--ink); margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(42px, 6.1vw, 70px); line-height: 1.06; letter-spacing: -.022em; }
+  h2 { font-size: clamp(33px, 4vw, 46px); line-height: 1.1; letter-spacing: -.02em; }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: inherit; }
+  .wrap { width: min(1032px, 100% - 40px); margin-inline: auto; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; transition: scale .2s var(--ease), background-color .2s; }
+  a.pill:active { scale: .97; }
+  .quiet { background: var(--well); color: var(--ink); }
+  .small { min-height: 40px; padding: 0 16px; font-size: 15px; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 12px; }
+  .pill:focus-visible { border-radius: 99px; }
+  @media (hover: hover) { a.pill:hover { background: #35322e; } a.quiet:hover { background: #e9e5de; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<style>
+  header { position: sticky; top: 0; z-index: 10; background: rgb(255 255 255 / .94); }
+  .bar { display: flex; align-items: center; height: 76px; gap: 36px; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 600 25px/1 var(--display); letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+  nav { display: flex; gap: 6px; margin-right: auto; font-size: 15px; font-weight: 500; }
+  nav a { padding: 10px 11px; text-decoration: none; color: #343331; border-radius: 12px; }
+  .skip { position: absolute; left: 20px; top: -80px; z-index: 20; padding: 12px 20px; background: var(--ink); color: #fff; border-radius: 99px; }
+  .skip:focus { top: 16px; }
+  footer { border-top: 1px solid var(--line); padding: 48px 0 56px; font-size: 15px; color: var(--soft); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+  footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; padding: 0; }
+  footer li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  @media (hover: hover) { nav a:hover { background: var(--well); } footer li a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; } }
+  @media (max-width: 720px) { .wide { display: none; } nav { margin-right: auto; } .bar { height: 66px; } }
+</style>

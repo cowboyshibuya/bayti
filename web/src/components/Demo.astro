@@ -1,0 +1,102 @@
+---
+// Small pieces of the app, drawn with its own colours and words. Pictures only, except the shopping list.
+import CreditCard from "@lucide/astro/icons/credit-card";
+import FileText from "@lucide/astro/icons/file-text";
+import Calendar from "@lucide/astro/icons/calendar-days";
+import ListChecks from "@lucide/astro/icons/list-checks";
+import Cart from "@lucide/astro/icons/shopping-cart";
+import Scan from "@lucide/astro/icons/scan-text";
+import Note from "@lucide/astro/icons/sticky-note";
+import Basket from "@lucide/astro/icons/shopping-basket";
+import Cloud from "@lucide/astro/icons/cloud-off";
+import Check from "@lucide/astro/icons/check";
+import Mic from "@lucide/astro/icons/audio-lines";
+import X from "@lucide/astro/icons/x";
+import { copy, type Lang } from "../copy";
+interface Props { kind: "add" | "offline" | "remind" | "shop" | "siri" | "note" | "series" | "invoice"; lang: Lang }
+const { kind, lang } = Astro.props;
+const d = copy[lang].demo;
+const kinds = [[CreditCard, "#f47230"], [FileText, "#ec4647"], [Calendar, "#257de0"], [ListChecks, "#008a17"], [Cart, "#ee7fac"], [Scan, "#6a4ce2"], [Note, "#f2a600"]] as const;
+---
+{kind === "shop" ? (
+  <div class="card list" data-shop data-tick={d.tick}>
+    <div class="head"><b>{d.shopping}</b><span><output>{d.items.length}</output> {d.left}</span></div>
+    {d.items.map((item, i) => i === 0
+      ? <button type="button" class="row" aria-pressed="false" aria-label={`${d.tick} : ${item}`.replace(" :", lang === "fr" ? " :" : ":")}><i><Check size={15} stroke-width={3.4} /></i><span>{item}</span></button>
+      : <div class="row dim"><i></i><span>{item}</span></div>)}
+  </div>
+) : (
+  <div class={`v ${kind}`} aria-hidden="true">
+    {kind === "add" && (
+      <div class="tray">
+        <div class="title">{d.add}<em><X size={16} stroke-width={2.6} /></em></div>
+        {d.kinds.map((name, i) => { const [Icon, tint] = kinds[i]; return <div class="kind"><i style={`--c:${tint}`}><Icon size={20} stroke-width={2.2} /></i>{name}</div>; })}
+      </div>
+    )}
+    {kind === "offline" && (
+      <div class="card">
+        <div class="line"><i style="--c:#257de0"><Basket size={20} /></i><p><b>{d.market}</b><small>{d.groceries}</small></p><b>{d.amount}</b></div>
+        <div class="state"><span class="a"><Cloud size={15} />{d.waiting}</span><span class="b"><Check size={15} stroke-width={3} />{d.shared}</span></div>
+      </div>
+    )}
+    {kind === "remind" && (
+      <div class="card push"><img src="/icon.svg" alt="" width="40" height="40" /><p><b>{d.bill}</b><small>{d.billText}</small></p><small>{d.now}</small></div>
+    )}
+    {kind === "siri" && (
+      <div class="talk"><span class="ask"><Mic size={17} />{d.ask}</span><span class="answer">{d.answer}</span></div>
+    )}
+    {kind === "note" && (
+      <div class="notes">{[d.noteA, d.noteB].map((text, i) => <div class="card"><b>{d.note}</b><small>{text}</small><em style={`--c:${i ? "#3f7fa8" : "#7a63c0"}`}>{d.by[i][0]}</em></div>)}</div>
+    )}
+    {kind === "series" && (
+      <div class="card">
+        <div class="line"><i style="--c:#257de0"><Calendar size={20} /></i><p><b>{d.swimming}</b><small>{d.every}</small></p></div>
+        <div class="choices"><span class="on">{d.only}</span><span>{d.later}</span><span>{d.all}</span></div>
+      </div>
+    )}
+    {kind === "invoice" && (
+      <div class="card">
+        <div class="line"><i style="--c:#ec4647"><FileText size={20} /></i><p><b>{d.invoice}</b><small>{d.found}</small></p></div>
+        <div class="found"><span>{d.billText.split(/ (due|à)/)[0]}</span><span>{d.due}</span></div>
+        <div class="choices"><span class="on">{d.addBill}</span></div>
+      </div>
+    )}
+  </div>
+)}
+<style>
+  .v, .list { width: 100%; color: var(--ink); font-size: 15px; line-height: 1.3; user-select: none; }
+  b { font-weight: 600; } small { font-size: 13px; color: var(--soft); display: block; } p { flex: 1; min-width: 0; }
+  .card { background: #fff; border-radius: 22px; box-shadow: 0 0 0 1px #efece6, 0 10px 24px -14px rgb(60 35 10 / .22); padding: 14px 16px; }
+  .line { display: flex; align-items: center; gap: 12px; }
+  .line i, .kind i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #fff; }
+  .tray { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 390px; padding: 18px 16px 16px; border-radius: 34px; background: #fff; box-shadow: 0 0 0 1px #efece6, 0 24px 48px -24px rgb(60 35 10 / .3); }
+  .title { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px 8px; font: 600 21px var(--display); }
+  .title em { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--well); }
+  .kind { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 22px; background: var(--well); font-weight: 600; }
+  .kind:nth-child(2) { grid-column: 1 / -1; }
+  .state { position: relative; height: 34px; margin-top: 12px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 500; }
+  .state span { position: absolute; inset: 11px 0 0; display: flex; gap: 7px; align-items: center; }
+  .state .a { color: var(--soft); opacity: 0; } .state .b { color: var(--green); }
+  .state .a { animation: a 7s infinite var(--ease); } .state .b { animation: b 7s infinite var(--ease); }
+  @keyframes a { 0%, 42% { opacity: 1; transform: none; } 48%, 94% { opacity: 0; transform: translateY(-6px); } 95% { transform: translateY(6px); opacity: 0; } 100% { opacity: 1; transform: none; } }
+  @keyframes b { 0%, 44% { opacity: 0; transform: translateY(6px); } 51%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(-6px); } }
+  .push { display: flex; gap: 12px; align-items: center; } .push > small { align-self: flex-start; }
+  .talk { display: grid; gap: 8px; }
+  .talk span { padding: 11px 16px; border-radius: 20px; font-weight: 500; }
+  .ask { justify-self: end; display: flex; gap: 8px; align-items: center; background: var(--violet); color: #fff; border-bottom-right-radius: 7px !important; } .ask :global(svg) { flex: none; }
+  .answer { justify-self: start; background: #fff; box-shadow: 0 0 0 1px #efece6; border-bottom-left-radius: 7px !important; }
+  .head { display: flex; justify-content: space-between; padding: 0 2px 8px; font-size: 14px; } .head span { color: var(--soft); }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 2px; border: 0; border-top: 1px solid var(--line); background: none; font: 500 15px "Inter Variable", system-ui, sans-serif; color: var(--ink); text-align: left; }
+  .row i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8f8b84; color: transparent; transition: background-color .25s, border-color .25s, color .25s; }
+  .row span { transition: color .25s; }
+  .dim { opacity: .42; }
+  button.row { cursor: pointer; } button.row i { border-color: var(--violet); box-shadow: 0 0 0 5px #ece7fb; }
+  button[aria-pressed="true"] i { background: var(--green); border-color: var(--green); color: #fff; box-shadow: none; }
+  button[aria-pressed="true"] span { color: var(--soft); text-decoration: line-through; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .notes .card { position: relative; min-height: 108px; } .notes small { margin-top: 5px; }
+  .notes em { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; font: 600 12px var(--display); }
+  .notes .card:last-child { translate: 0 14px; }
+  .choices { display: grid; gap: 6px; margin-top: 14px; text-align: center; font-weight: 600; font-size: 14px; }
+  .choices span { padding: 10px 14px; border-radius: 99px; background: var(--well); } .choices .on { background: var(--ink); color: #fff; }
+  .found { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; } .found span { padding: 5px 11px; border-radius: 99px; background: #fdebe7; color: #9c2f1f; }
+</style>

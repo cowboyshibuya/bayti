@@ -1,0 +1,12 @@
+---
+import Check from "@lucide/astro/icons/check";
+const { items, colour, two = false } = Astro.props as { items: string[]; colour: string; two?: boolean };
+---
+<ul class:list={{ two }} style={`--c:${colour}`}>{items.map((t) => <li><Check size={18} stroke-width={2.6} />{t}</li>)}</ul>
+<style>
+  ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px 24px; font-size: 17px; font-weight: 500; color: var(--c); }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.4; }
+  li :global(svg) { flex: none; margin-top: 3px; }
+  @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+</style>

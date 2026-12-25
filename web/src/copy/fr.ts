@@ -1,0 +1,113 @@
+import type { Copy } from "./en";
+
+export const fr: Copy = {
+  title: "Bayti : toute la maison au même endroit",
+  description: "Agenda, factures, courses et documents, partagés avec les personnes qui vivent avec vous. Une app iPhone en français et en anglais.",
+  nav: { features: "Ce qu’elle fait", privacy: "Vie privée", questions: "Questions", help: "Aide", other: "English", home: "Bayti, page d’accueil", skip: "Aller au contenu" },
+  hero: {
+    title: ["Toute la maison,", "au même endroit."],
+    lead: "Agenda, factures, courses et documents, partagés avec les personnes qui vivent avec vous.",
+    look: "Voir l’app",
+    soon: "Bientôt sur l’App Store",
+  },
+  features: {
+    title: "Le quotidien, réglé en quelques secondes.",
+    add: { name: "Rapide", text: "Un seul bouton pour tout ajouter. Pour une dépense, le montant suffit." },
+    offline: { name: "Même hors ligne", text: "Ajoutez depuis la cave ou le métro. Tout est partagé dès que vous retrouvez du réseau." },
+    remind: { name: "Vous prévient", text: "Un rappel la veille d’une facture, et une heure avant un événement." },
+    shop: { name: "Partagée", text: "Une seule liste pour tout le monde. Allez-y, cochez un article." },
+    siri: { name: "À l’écoute", text: "Demandez à Siri le programme du jour, ou ajoutez du lait sans toucher au téléphone." },
+  },
+  demo: {
+    add: "Ajouter", kinds: ["Dépense", "Facture", "Événement", "Tâche", "Courses", "Document", "Note"],
+    market: "Marché", groceries: "Courses", amount: "64,80 €", waiting: "En attente de partage", shared: "Partagé avec tout le monde",
+    bill: "Électricité", billText: "94,20 € à payer demain", now: "maintenant",
+    shopping: "Courses", left: "restants", items: ["Lait", "Œufs", "Pain"], tick: "Cocher",
+    ask: "Programme du jour dans Bayti", answer: "2 événements, 1 tâche.",
+    note: "Plombier", noteA: "Appeler après 18 h", noteB: "Demander Paul", by: ["Lina", "Sami"],
+    swimming: "Piscine", every: "Chaque semaine", only: "Seulement celui-ci", later: "Celui-ci et tous les suivants", all: "Toute la série",
+    invoice: "Électricité, décembre", found: "Trouvé dans le texte", due: "À payer le 26 décembre", addBill: "Ajouter la facture",
+  },
+  three: {
+    title: ["Budget, agenda et listes.", "Une seule maison pour tout."],
+    items: ["Dépenser", "Prévoir", "Partager"],
+  },
+  more: [
+    { title: "Sur votre écran d’accueil", text: "Les widgets affichent la journée, la liste de courses et les dépenses du mois. Cochez tâches et courses sans ouvrir Bayti." },
+    { title: "Ça se répète tout seul", text: "Le loyer chaque mois, la piscine chaque semaine, l’assurance chaque année. Payez une facture et la suivante est prête." },
+    { title: "Un rôle pour chacun", text: "Les enfants modifient l’agenda et les courses, mais pas le budget. Et si quelqu’un veut seulement regarder, c’est possible." },
+    { title: "En français et en anglais", text: "Chaque téléphone garde sa langue : une même maison peut parler les deux." },
+  ],
+  money: {
+    title: ["Sachez où", "passe l’argent."],
+    text: "Chacun ajoute ce qu’il dépense et Bayti tient le total. Voyez ce qu’il reste du mois avant de faire les courses, pas après.",
+    ticks: ["Budget du mois", "Qui a payé", "Factures répétées", "Dépenses par catégorie"],
+  },
+  today: {
+    title: ["Toute la journée", "en une phrase."],
+    text: "Ouvrez Bayti et lisez votre journée : qui va à la piscine, qui arrose les plantes et quelles factures arrivent.",
+    ticks: ["Agenda partagé", "Des tâches avec un prénom", "Factures de la semaine"],
+  },
+  docs: {
+    title: ["Retrouvez un papier", "avec un seul mot."],
+    text: "Scannez une facture ou un contrat avec l’appareil photo. Votre iPhone lit le texte lui-même, puis propose un nom, une catégorie et le montant à payer.",
+    ticks: ["Scan, photo ou fichier", "Recherche dans le texte", "Rappel avant l’expiration"],
+  },
+  privacy: {
+    title: ["Partagé à la maison.", "Privé quand il le faut."],
+    text: "Vous décidez qui peut ouvrir chaque document. Au départ, les nouveaux sont réservés aux adultes, et personne chez vous ne peut ouvrir ce que vous gardez pour vous, pas même un admin.",
+    ticks: ["Toute la maison", "Adultes seulement", "Les personnes choisies", "Vous seulement"],
+    link: "Lire la politique de confidentialité",
+  },
+  details: {
+    title: "Les petits détails comptent.",
+    text: "La vie de famille est pleine d’imprévus. Bayti s’y adapte.",
+    items: [
+      { title: "À deux sur une note", text: "Si vous modifiez la même note sans avoir vu le texte de l’autre, Bayti garde les deux versions. Rien ne disparaît." },
+      { title: "Sauter une semaine", text: "Pas de piscine pendant les vacances ? Retirez une date, cette date et les suivantes, ou toutes." },
+      { title: "Du papier à la facture", text: "Quand un document scanné contient un montant et une échéance, Bayti peut ajouter la facture pour vous." },
+    ],
+  },
+  faq: {
+    title: "Vos questions, nos réponses.",
+    items: [
+      ["Peut-on la télécharger ?", "Pas encore. Une première famille essaie Bayti, et l’App Store viendra ensuite."],
+      ["Combien coûtera-t-elle ?", "Ce n’est pas décidé, il n’y a donc pas encore de prix à annoncer."],
+      ["Existe-t-elle sur Android ou iPad ?", "Non. Bayti est faite pour l’iPhone et demande iOS 26.1 ou plus récent."],
+      ["Qui voit les affaires de ma famille ?", "Seulement les personnes que vous invitez, avec un code valable une fois et pendant 7 jours. Pour chaque document, vous choisissez qui peut l’ouvrir."],
+      ["Fonctionne-t-elle sans internet ?", "Oui. Tout est d’abord enregistré sur votre téléphone, puis partagé quand le réseau revient. Un document s’ouvre hors ligne si vous l’avez déjà ouvert sur ce téléphone."],
+      ["Y a-t-il des pubs ou des traceurs ?", "Non, ni dans l’app ni sur ce site."],
+      ["Qu’est devenue la version web ?", "L’app iPhone la remplace. Les comptes et les données ne sont pas communs : vous repartez avec un nouveau compte."],
+    ],
+  },
+  end: { title: "Bienvenue chez vous.", text: "Bayti veut dire « ma maison » en arabe.", soon: "Bientôt sur l’App Store" },
+  footer: { note: "Fait à la maison.", code: "Code source" },
+  notFound: { title: "Il n’y a personne.", text: "Cette page n’existe pas, ou elle a déménagé.", back: "Aller à l’accueil" },
+  privacyPage: {
+    title: "Politique de confidentialité", description: "Ce que Bayti enregistre, qui peut le voir et ce qu’elle ne fait jamais.", updated: "Mise à jour le 25 décembre 2026",
+    intro: "Bayti garde des choses importantes pour votre famille. Cette page dit ce qui est enregistré, où, et qui peut le voir.",
+    sections: [
+      ["Ce que Bayti enregistre", ["Votre adresse e-mail et une forme chiffrée de votre mot de passe, pour vous connecter.", "Ce que vous et votre famille ajoutez : prénoms, dépenses, factures, événements, tâches, courses, notes et documents, avec le texte lu dedans.", "Votre téléphone garde sa propre copie pour fonctionner hors ligne. Elle est effacée quand vous vous déconnectez."]],
+      ["Où c’est conservé", ["Sur des serveurs dans l’Union européenne (Irlande), gérés par Supabase. Les données sont chiffrées pendant l’envoi et une fois enregistrées.", "Elles ne sont pas chiffrées de bout en bout. La personne qui gère Bayti pourrait techniquement accéder au serveur, et ne le ferait que pour régler un problème ou répondre à une obligation légale."]],
+      ["Qui peut le voir", ["Les personnes de votre maison, selon le rôle de chacune.", "Un document peut être réservé aux adultes, aux personnes choisies, ou à vous seulement. Un admin ne peut pas ouvrir un document que vous gardez pour vous.", "Rien n’est vendu ni partagé avec des annonceurs."]],
+      ["Ce qui se passe sur votre téléphone", ["Le texte de vos scans est lu par votre iPhone. Le document terminé et son texte sont ensuite enregistrés avec les autres données de la maison.", "Les rappels sont prévus sur votre téléphone. Les demandes à Siri sont traitées par Apple, selon sa propre politique."]],
+      ["Ce que Bayti ne fait pas", ["Pas de publicité, pas de statistiques d’usage, pas de suivi, ni dans l’app ni sur ce site.", "Ce site ne dépose aucun cookie. Cloudflare l’héberge et traite des données techniques, comme votre adresse IP, pour afficher les pages."]],
+      ["Supprimer", ["Vous pouvez supprimer tout ce que vous avez le droit de modifier, et cela disparaît de tous les téléphones. Une copie masquée peut rester sur le serveur, pour que les téléphones restés hors ligne soient prévenus.", "Quand la dernière personne quitte une maison, la maison et ses données sont supprimées.", "L’app ne permet pas encore de supprimer un compte. Demandez-le depuis la page d’aide et ce sera fait pour vous."]],
+      ["Les enfants", ["Le compte d’un enfant est prévu pour être créé par un parent, qui lui donne le rôle enfant."]],
+      ["Questions et changements", ["Écrivez depuis la page d’aide. Si cette politique change, la nouvelle version paraît ici avec sa date."]],
+    ],
+  },
+  helpPage: {
+    title: "Aide", description: "Bien démarrer avec Bayti, et où poser vos questions.",
+    intro: "Les réponses les plus utiles pour commencer. Si la vôtre n’y est pas, demandez.",
+    sections: [
+      ["Créer votre maison", ["Créez un compte avec votre e-mail et un mot de passe d’au moins 8 caractères, puis touchez « Créer une maison ». Vous en devenez l’admin."]],
+      ["Inviter votre famille", ["Dans l’onglet Maison, touchez Inviter et envoyez le code. Il fonctionne pour une personne, pendant 7 jours. Elle crée son propre compte, puis saisit le code."]],
+      ["J’ai oublié mon mot de passe", ["Bayti ne peut pas encore réinitialiser un mot de passe par e-mail. Enregistrez le vôtre dans l’app Mots de passe de l’iPhone. Si vous êtes bloqué, demandez de l’aide plus bas."]],
+      ["Les autres ne voient pas un ajout", ["Dans l’onglet Maison, touchez la roue dentée. La première ligne indique si des changements attendent d’être partagés. Ils partent dès que le téléphone est en ligne."]],
+      ["Je ne reçois pas les rappels", ["Les rappels se règlent sur chaque téléphone. Touchez la roue dentée dans l’onglet Maison et vérifiez les rappels, puis vérifiez que iOS autorise les notifications de Bayti."]],
+      ["Poser une question", ["Ouvrez une demande sur GitHub. Elle est publique : n’y mettez ni noms, ni montants, ni adresses e-mail, ni codes d’invitation."]],
+    ],
+    ask: "Demander sur GitHub",
+  },
+};

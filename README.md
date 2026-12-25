@@ -10,7 +10,7 @@ SwiftUI, with Supabase behind it, in English and French.
 | `web` | The public website |
 | `design` | Logos and screens |
 
-The first version was a web app on Next.js and Convex. Its code is on the `web-v1` branch.
+The first version was a web app on Next.js and Convex. Its code is kept under the `web-v1` tag.
 
 ## Run the app
 1. `supabase start` (needs Docker; ports 573xx)
@@ -102,3 +102,17 @@ Connect and unlock the iPhone, trust this Mac, and turn on Developer Mode (Setti
        xcodebuild -exportArchive -archivePath build/Bayti.xcarchive -exportOptionsPlist Config/ExportOptions.plist -allowProvisioningUpdates
 
 Before the App Store: an email service for confirming addresses and resetting passwords, deleting your account inside the app, and a privacy policy.
+
+## Website
+In `web`: Astro, no tracking and almost no script. The words are in `src/copy`, in English and French; the app screens in
+`src/screens` are real screenshots of a sample home (`simctl io screenshot`, 1600 px high).
+
+```sh
+cd web
+bun install
+bun run dev
+```
+
+`bun run deploy` puts it online on the Cloudflare Worker `bayti`, **replacing the first web app**. To let Cloudflare do it on each
+push to `main`, set these in the Worker's Settings > Build: root directory `web`, build command `bun run build`, deploy command
+`bunx wrangler deploy`. Until then its builds of this repo fail, and the first web app stays online.
