@@ -1,11 +1,13 @@
 ---
 import "@fontsource-variable/gabarito/wght.css";
 import "@fontsource-variable/inter/wght.css";
+import Check from "@lucide/astro/icons/check";
+import Chevron from "@lucide/astro/icons/chevron-down";
 import Mark from "../components/Mark.astro";
-import { copy, repo, url, type Lang } from "../copy";
+import { author, copy, languages, repo, url, type Lang } from "../copy";
 interface Props { lang: Lang; page?: string; title: string; description: string; listed?: boolean }
 const { lang, page = "", title, description, listed = true } = Astro.props;
-const t = copy[lang], other: Lang = lang === "en" ? "fr" : "en";
+const t = copy[lang];
 const abs = (path: string) => new URL(path, Astro.site).href;
 ---
 <!doctype html>
@@ -45,13 +47,18 @@ const abs = (path: string) => new URL(path, Astro.site).href;
           <a class="wide" href={url(lang, "privacy/")}>{t.nav.privacy}</a>
           <a class="wide" href={`${url(lang)}#questions`}>{t.nav.questions}</a>
         </nav>
-        <a class="pill quiet small" href={url(other, page)} lang={other} hreflang={other}>{t.nav.other}</a>
+        <details class="lang">
+          <summary class="pill quiet small" aria-label={`${t.nav.language}${lang === "fr" ? "\u00a0" : ""}: ${languages[lang]}`}>{languages[lang]}<Chevron size={17} stroke-width={2.4} /></summary>
+          <ul>
+            {(["en", "fr"] as const).map((l) => <li><a href={url(l, page)} lang={l} hreflang={l} aria-current={l === lang ? "true" : undefined}>{languages[l]}{l === lang && <Check size={17} stroke-width={2.6} />}</a></li>)}
+          </ul>
+        </details>
       </div>
     </header>
     <main id="main"><slot /></main>
     <footer>
       <div class="wrap">
-        <div><a class="brand" href={url(lang)} aria-label={t.nav.home}><Mark size={26} />Bayti</a><p>{t.footer.note}</p></div>
+        <div><a class="brand" href={url(lang)} aria-label={t.nav.home}><Mark size={26} />Bayti</a><p><a class="author" href={author.url}>{author.name}</a></p></div>
         <ul>
           <li><a href={url(lang, "help/")}>{t.nav.help}</a></li>
           <li><a href={url(lang, "privacy/")}>{t.nav.privacy}</a></li>
@@ -59,6 +66,13 @@ const abs = (path: string) => new URL(path, Astro.site).href;
         </ul>
       </div>
     </footer>
+    <script>
+      // The language menu closes like any other menu.
+      const menu = document.querySelector<HTMLDetailsElement>(".lang")!;
+      document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+      menu.addEventListener("focusout", (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false; });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); } });
+    </script>
   </body>
 </html>
 <style is:global>
@@ -91,12 +105,20 @@ const abs = (path: string) => new URL(path, Astro.site).href;
   .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 600 25px/1 var(--display); letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
   nav { display: flex; gap: 6px; margin-right: auto; font-size: 15px; font-weight: 500; }
   nav a { padding: 10px 11px; text-decoration: none; color: #343331; border-radius: 12px; }
+  .lang { position: relative; }
+  .lang summary { gap: 6px; padding: 0 12px 0 16px; cursor: pointer; list-style: none; user-select: none; }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang summary :global(svg) { transition: rotate .25s var(--ease); } .lang[open] summary :global(svg) { rotate: 180deg; }
+  .lang ul { position: absolute; right: 0; top: calc(100% + 8px); min-width: 172px; margin: 0; padding: 6px; list-style: none; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #efece6, 0 20px 40px -18px rgb(60 35 10 / .3); transform-origin: 85% 0; animation: open .28s var(--ease); }
+  @keyframes open { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+  .lang li a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 16px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .author { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   .skip { position: absolute; left: 20px; top: -80px; z-index: 20; padding: 12px 20px; background: var(--ink); color: #fff; border-radius: 99px; }
   .skip:focus { top: 16px; }
   footer { border-top: 1px solid var(--line); padding: 48px 0 56px; font-size: 15px; color: var(--soft); }
   footer .wrap { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
   footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; padding: 0; }
   footer li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-  @media (hover: hover) { nav a:hover { background: var(--well); } footer li a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; } }
+  @media (hover: hover) { nav a:hover { background: var(--well); } .lang li a:hover { background: var(--well); } .lang summary:hover { background: #e9e5de; } .author:hover, footer li a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; } }
   @media (max-width: 720px) { .wide { display: none; } nav { margin-right: auto; } .bar { height: 66px; } }
 </style>

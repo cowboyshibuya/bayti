@@ -3,8 +3,8 @@
 type Bit = [shape: "dot" | "star" | "tick" | "coin" | "heart" | "blob" | "dash", x: number, y: number, size: number, colour: string];
 const { bits } = Astro.props as { bits: Bit[] };
 ---
-{bits.map(([shape, x, y, s, c]) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`} fill={c}>
+{bits.map(([shape, x, y, s, c], i) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill={c}><g class="pop" style={`--n:${i % 9}`}>
     {shape === "dot" && <circle r="10" />}
     {shape === "blob" && <circle r="60" />}
     {shape === "star" && <path d="M0-14q2 12 14 14q-12 2-14 14q-2-12-14-14q12-2 14-14Z" stroke={c} stroke-width="3" stroke-linejoin="round" />}
@@ -12,5 +12,5 @@ const { bits } = Astro.props as { bits: Bit[] };
     {shape === "coin" && <g><circle r="28" /><circle r="20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" /><path d="M8-8a11 11 0 1 0 0 16M-14-3H2M-14 4H2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" /></g>}
     {shape === "heart" && <path d="M0 22C-34 0-26-24-10-22-3-21 0-14 0-12 0-14 3-21 10-22 26-24 34 0 0 22Z" stroke={c} stroke-width="5" stroke-linejoin="round" />}
     {shape === "dash" && <rect x="-14" y="-5" width="28" height="10" rx="5" transform="rotate(-30)" />}
-  </g>
+  </g></g>
 ))}

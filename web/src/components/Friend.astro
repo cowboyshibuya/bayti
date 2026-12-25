@@ -7,7 +7,7 @@ const [fx, fy, fs] = faces[kind];
 const dark = "#2B2145";
 ---
 <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${scale})`}>
-  <g class="bob" style={`animation-delay:${-delay}s`}>
+  <g class="pop" style={`--n:${Math.round(delay * 3)}`}><g class="bob" style={`animation-delay:${-delay}s`}>
     {kind === "house" && (
       <g>
         <path d="M-58 104v20M58 104v20" stroke="#4A3B78" stroke-width="22" stroke-linecap="round" />
@@ -70,5 +70,5 @@ const dark = "#2B2145";
         : <g class="blink" style={`animation-delay:${-delay * 1.7}s`}><ellipse cx="-18" cy="-3" rx="5.5" ry="8" fill={dark} /><ellipse cx="18" cy="-3" rx="5.5" ry="8" fill={dark} /></g>}
       <path d={asleep ? "M-6 13q6 6 12 0" : "M-10 11q10 12 20 0"} fill="none" stroke={dark} stroke-width="5" stroke-linecap="round" />
     </g>
-  </g>
+  </g></g>
 </g>

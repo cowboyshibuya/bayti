@@ -1,12 +1,12 @@
 export const en = {
   title: "Bayti: your home, all in one place",
   description: "Plans, bills, shopping and documents, shared with the people you live with. An iPhone app in English and French.",
-  nav: { features: "What it does", privacy: "Privacy", questions: "Questions", help: "Help", other: "Français", home: "Bayti, home page", skip: "Skip to the page" },
+  nav: { features: "What it does", privacy: "Privacy", questions: "Questions", help: "Help", language: "Language", home: "Bayti, home page", skip: "Skip to the page" },
   hero: {
     title: ["Your home,", "all in one place."],
     lead: "Plans, bills, shopping and documents, shared with the people you live with.",
-    look: "Look inside",
-    soon: "Coming to the App Store",
+    get: "Download for iOS",
+    soon: "Soon",
   },
   features: {
     title: "Everyday things, sorted in seconds.",
@@ -22,7 +22,7 @@ export const en = {
     bill: "Electricity", billText: "€94.20 due tomorrow", now: "now",
     shopping: "Shopping", left: "left", items: ["Milk", "Eggs", "Bread"], tick: "Tick off",
     ask: "What’s on today in Bayti?", answer: "2 events, 1 task.",
-    note: "Plumber", noteA: "Call after 6", noteB: "Ask for Paul", by: ["Lina", "Sami"],
+    noteA: "Call after 6", noteB: "Ask for Paul", by: ["Lina", "Sami"],
     swimming: "Swimming", every: "Every week", only: "Only this one", later: "This one and all later ones", all: "The whole series",
     invoice: "Electricity, December", found: "Found in the text", due: "Due 26 December", addBill: "Add it as a bill",
   },
@@ -78,8 +78,8 @@ export const en = {
       ["What happened to the Bayti web app?", "The iPhone app replaces it. They don’t share accounts or data, so you start with a new account."],
     ],
   },
-  end: { title: "Welcome home.", text: "Bayti means “my home” in Arabic.", soon: "Coming to the App Store" },
-  footer: { note: "Made at home.", code: "Source code" },
+  end: { title: "Welcome home." },
+  footer: { code: "Source code" },
   notFound: { title: "Nobody’s home.", text: "This page doesn’t exist, or it moved out.", back: "Go to the home page" },
   privacyPage: {
     title: "Privacy policy", description: "What Bayti stores, who can see it, and what it never does.", updated: "Last updated 25 December 2026",

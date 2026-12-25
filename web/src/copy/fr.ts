@@ -3,12 +3,12 @@ import type { Copy } from "./en";
 export const fr: Copy = {
   title: "Bayti : toute la maison au même endroit",
   description: "Agenda, factures, courses et documents, partagés avec les personnes qui vivent avec vous. Une app iPhone en français et en anglais.",
-  nav: { features: "Ce qu’elle fait", privacy: "Vie privée", questions: "Questions", help: "Aide", other: "English", home: "Bayti, page d’accueil", skip: "Aller au contenu" },
+  nav: { features: "Ce qu’elle fait", privacy: "Vie privée", questions: "Questions", help: "Aide", language: "Langue", home: "Bayti, page d’accueil", skip: "Aller au contenu" },
   hero: {
     title: ["Toute la maison,", "au même endroit."],
     lead: "Agenda, factures, courses et documents, partagés avec les personnes qui vivent avec vous.",
-    look: "Voir l’app",
-    soon: "Bientôt sur l’App Store",
+    get: "Télécharger pour iOS",
+    soon: "Bientôt",
   },
   features: {
     title: "Le quotidien, réglé en quelques secondes.",
@@ -24,7 +24,7 @@ export const fr: Copy = {
     bill: "Électricité", billText: "94,20 € à payer demain", now: "maintenant",
     shopping: "Courses", left: "restants", items: ["Lait", "Œufs", "Pain"], tick: "Cocher",
     ask: "Programme du jour dans Bayti", answer: "2 événements, 1 tâche.",
-    note: "Plombier", noteA: "Appeler après 18 h", noteB: "Demander Paul", by: ["Lina", "Sami"],
+    noteA: "Appeler après 18 h", noteB: "Demander Paul", by: ["Lina", "Sami"],
     swimming: "Piscine", every: "Chaque semaine", only: "Seulement celui-ci", later: "Celui-ci et tous les suivants", all: "Toute la série",
     invoice: "Électricité, décembre", found: "Trouvé dans le texte", due: "À payer le 26 décembre", addBill: "Ajouter la facture",
   },
@@ -80,8 +80,8 @@ export const fr: Copy = {
       ["Qu’est devenue la version web ?", "L’app iPhone la remplace. Les comptes et les données ne sont pas communs : vous repartez avec un nouveau compte."],
     ],
   },
-  end: { title: "Bienvenue chez vous.", text: "Bayti veut dire « ma maison » en arabe.", soon: "Bientôt sur l’App Store" },
-  footer: { note: "Fait à la maison.", code: "Code source" },
+  end: { title: "Bienvenue chez vous." },
+  footer: { code: "Code source" },
   notFound: { title: "Il n’y a personne.", text: "Cette page n’existe pas, ou elle a déménagé.", back: "Aller à l’accueil" },
   privacyPage: {
     title: "Politique de confidentialité", description: "Ce que Bayti enregistre, qui peut le voir et ce qu’elle ne fait jamais.", updated: "Mise à jour le 25 décembre 2026",
