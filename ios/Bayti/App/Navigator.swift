@@ -52,7 +52,9 @@ final class Navigator {
     }
 
     /// Launch with `-tab money` to open on a given tab.
-    var tab = AppTab(rawValue: UserDefaults.standard.string(forKey: "tab") ?? "") ?? .home
+    var tab = AppTab(rawValue: UserDefaults.standard.string(forKey: "tab") ?? "") ?? .home { didSet { barFolded = false } }
+    /// The tab bar is down to one circle while a page is being read.
+    var barFolded = false
     var editing: Editing? { didSet { if editing == nil { expenseDate = nil } } }
     /// The row that has been slid aside, so only one is at a time.
     var swiped: UUID?

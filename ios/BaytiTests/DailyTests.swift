@@ -195,3 +195,25 @@ struct DailyTests {
         #expect(Reminders.plan(for: home, settings: .init(), now: day(2026, 12, 1)).count == 60)
     }
 }
+
+struct BarFoldingTests {
+    private func run(_ path: [CGFloat], end: CGFloat = 1000) -> Bool {
+        var folding = BarFolding(), folded = false
+        for y in path { folded = folding.moved(to: y, end: end) ?? folded }
+        return folded
+    }
+
+    @Test func foldsOnTheWayDownAndOpensOnTheWayUp() {
+        #expect(run([0, 10, 25, 45, 60]))
+        #expect(!run([0, 10, 25, 45, 60, 50, 35, 20]))
+        #expect(!run([0, 100, 300, 280, 260]), "opens before reaching the top")
+        #expect(!run([0, 100, 4]), "always open at the top")
+    }
+
+    @Test func smallMovementsAndShortPagesLeaveItAlone() {
+        #expect(!run([0, 12, 20, 14, 22, 16]))
+        #expect(run([0, 100, 200, 190, 195, 188]), "a wobble doesn't open it")
+        #expect(!run([0, 30, 60, 90], end: 40))
+        #expect(run([0, 400, 1000, 1060, 1000]), "bouncing off the bottom doesn't open it")
+    }
+}
