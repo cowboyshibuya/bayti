@@ -9,7 +9,7 @@ struct OnboardingView: View {
     var body: some View {
         Landing(title: "Set up your home", text: "Start a new one, or join your family with the code they sent you.") {
             BigButton(title: "Start a new home") { path = .create }
-            BigButton(title: "I have a code", kind: .quiet) { path = .join }
+            BigButton(title: "I have a code", kind: .quiet, onPage: true) { path = .join }
             Button("Sign out") { Task { await app.signOut() } }
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Color.inkSoft).frame(minHeight: 44)
         }

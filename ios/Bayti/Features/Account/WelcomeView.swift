@@ -6,7 +6,7 @@ struct WelcomeView: View {
     var body: some View {
         Landing(title: "Welcome home", text: "Your home's money, plans and lists, shared with your family.") {
             BigButton(title: "Create an account") { path = .create }
-            BigButton(title: "I already have an account", kind: .quiet) { path = .signIn }
+            BigButton(title: "I already have an account", kind: .quiet, onPage: true) { path = .signIn }
             #if DEBUG
             if app.isLocal {
                 Button("Use the test account") { Task { try? await app.signIn(email: AppModel.testAccount.email, password: AppModel.testAccount.password) } }

@@ -218,7 +218,7 @@ struct ExpenseForm: View {
                     if let payer { Avatar(member: payer, size: 36).frame(width: 44, height: 44) }
                 }
                 .accessibilityLabel("Paid by \(payer?.name ?? "")")
-                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date).labelsHidden()
+                DateField(title: "Date", date: $date, range: .distantPast ... Date.now, fill: .well)
             }
         }
         .onChange(of: note) { if !pickedCategory, let usual = home.usualCategory(for: note) { category = usual } }
@@ -270,7 +270,7 @@ struct BillForm: View {
             VStack(spacing: 14) {
                 DetailLine(prompt: "Who is it from?", text: $name, focus: $typingName) {
                     Image(systemName: "calendar.badge.clock").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.inkSoft).accessibilityHidden(true)
-                    DatePicker("Due", selection: $date, displayedComponents: .date).labelsHidden()
+                    DateField(title: "Due", date: $date, fill: .well)
                 }
                 if let document, !typingName {
                     DocumentLink(document: document).transition(.blurReplace)

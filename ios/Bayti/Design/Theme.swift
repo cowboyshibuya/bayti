@@ -74,7 +74,7 @@ struct RoundButton: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 16, weight: .bold)).foregroundStyle(Color.ink)
                 .contentTransition(.symbolEffect(.replace))
-                .frame(width: 44, height: 44).background(Color.well, in: .circle)
+                .frame(width: 44, height: 44).control(in: .circle)
         }
         .buttonStyle(.press)
         .accessibilityLabel(title)
@@ -112,6 +112,11 @@ extension View {
         background(Color.surface, in: .rect(cornerRadius: radius))
             .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(Color.hairline) }
             .shadow(color: .black.opacity(0.04), radius: 14, y: 6)
+    }
+    /// The surface of a control that sits on the page itself.
+    func control(in shape: some InsettableShape) -> some View {
+        background { shape.fill(Color.control).shadow(color: .black.opacity(0.04), radius: 8, y: 3) }
+            .overlay { shape.strokeBorder(Color.hairline).allowsHitTesting(false) }
     }
     func inputField() -> some View {
         padding(.horizontal, 18).frame(minHeight: 58).background(Color.well, in: .rect(cornerRadius: 20))
@@ -276,10 +281,12 @@ struct BigButton: View {
     enum Kind { case main, quiet, danger }
     let title: LocalizedStringKey
     var kind = Kind.main
+    /// White with an edge, for a quiet button straight on the page.
+    var onPage = false
     var busy = false
     var enabled = true
     let action: () -> Void
-    private var fill: Color { switch kind { case .main: .ink; case .quiet: .well; case .danger: .urgent } }
+    private var fill: Color { switch kind { case .main: .ink; case .quiet: onPage ? .control : .well; case .danger: .urgent } }
     private var text: Color { kind == .quiet ? .ink : .onInk }
     var body: some View {
         Button(action: action) {
@@ -288,7 +295,9 @@ struct BigButton: View {
                 else { Text(title).font(.headline).foregroundStyle(text).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.vertical, 8).transition(.blurReplace) }
             }
             .frame(maxWidth: busy ? 56 : .infinity, minHeight: 56)
-            .background(fill, in: .capsule).contentShape(.capsule)
+            .background(fill, in: .capsule)
+            .overlay { if onPage { Capsule().strokeBorder(Color.hairline) } }
+            .contentShape(.capsule)
         }
         .buttonStyle(.press)
         .opacity(enabled ? 1 : 0.35)
@@ -352,14 +361,14 @@ struct Segments<Value: Hashable>: View {
                     Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(value == selection ? Color.ink : Color.inkSoft)
                         .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44)
-                        .background { if value == selection { Capsule().fill(Color.raised).shadow(color: .black.opacity(0.1), radius: 5, y: 2).matchedGeometryEffect(id: "pill", in: space) } }
+                        .background { if value == selection { Capsule().fill(Color.chosen).matchedGeometryEffect(id: "pill", in: space) } }
                         .contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(value == selection ? .isSelected : [])
             }
         }
-        .padding(4).background(Color.well, in: .capsule)
+        .padding(4).control(in: .capsule)
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
@@ -368,6 +377,8 @@ struct Chip: View {
     let label: Text
     let symbol: String
     let on: Bool
+    /// White with an edge, for chips straight on the page.
+    var onPage = false
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -375,7 +386,8 @@ struct Chip: View {
                 .font(.subheadline.weight(.semibold)).lineLimit(1)
                 .foregroundStyle(on ? Color.onInk : Color.ink)
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(on ? Color.ink : Color.well, in: .capsule)
+                .background(on ? Color.ink : onPage ? .control : .well, in: .capsule)
+                .overlay { if onPage, !on { Capsule().strokeBorder(Color.hairline) } }
         }
         .buttonStyle(.press)
         .accessibilityAddTraits(on ? .isSelected : [])

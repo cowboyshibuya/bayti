@@ -96,7 +96,7 @@ struct OptionalDateRow: View {
     var body: some View {
         SideBySide { Text(title).foregroundStyle(Color.ink) } trailing: {
             if let value = date {
-                DatePicker(title, selection: .init(get: { value }, set: { date = $0 }), in: from..., displayedComponents: parts).labelsHidden()
+                DateField(title: title, date: .init(get: { value }, set: { date = $0 }), range: from ... .distantFuture, parts: parts)
                 Button { withAnimation(.morph) { date = nil } } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Color.inkSoft).frame(width: 36, height: 44).contentShape(.rect)
                 }

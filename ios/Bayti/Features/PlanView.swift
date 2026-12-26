@@ -163,8 +163,8 @@ private struct TasksPage: View {
         VStack(spacing: 28) {
             if home.members.count > 1 {
                 HStack(spacing: 8) {
-                    Chip(label: Text("Everyone"), symbol: "person.2", on: !onlyMine) { withAnimation(.morph) { onlyMine = false } }
-                    Chip(label: Text("For me"), symbol: "person", on: onlyMine) { withAnimation(.morph) { onlyMine = true } }
+                    Chip(label: Text("Everyone"), symbol: "person.2", on: !onlyMine, onPage: true) { withAnimation(.morph) { onlyMine = false } }
+                    Chip(label: Text("For me"), symbol: "person", on: onlyMine, onPage: true) { withAnimation(.morph) { onlyMine = true } }
                     Spacer(minLength: 0)
                 }
             }

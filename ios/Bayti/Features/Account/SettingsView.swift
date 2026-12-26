@@ -29,7 +29,7 @@ struct SettingsView: View {
                 if home.role.canEditMoney { details }
                 ReminderSettings()
                 VStack(spacing: 10) {
-                    BigButton(title: "Sign out", kind: .quiet) { navigator.editing = .signOut }
+                    BigButton(title: "Sign out", kind: .quiet, onPage: true) { navigator.editing = .signOut }
                     Button(home.members.count == 1 ? "Delete this home" : "Leave this home") { navigator.editing = .leave }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.urgent).frame(maxWidth: .infinity, minHeight: 44)
                 }

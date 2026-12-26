@@ -23,9 +23,9 @@ struct DocumentsView: View {
                 if used.count > 1 {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
-                            Chip(label: Text("All"), symbol: "tray.full", on: filter == nil) { withAnimation(.morph) { category = nil } }
+                            Chip(label: Text("All"), symbol: "tray.full", on: filter == nil, onPage: true) { withAnimation(.morph) { category = nil } }
                             ForEach(used) { c in
-                                Chip(label: Text(c.label), symbol: c.symbol, on: filter == c) { withAnimation(.morph) { category = c } }
+                                Chip(label: Text(c.label), symbol: c.symbol, on: filter == c, onPage: true) { withAnimation(.morph) { category = c } }
                             }
                         }
                         .padding(.horizontal, 16)
@@ -332,7 +332,7 @@ struct DocumentForm: View {
                         }
                         .frame(minHeight: 54)
                         Divider()
-                        DatePicker("Due", selection: $due, displayedComponents: .date).frame(minHeight: 54)
+                        DateLine(title: "Due", date: $due).frame(minHeight: 54)
                     }
                 }
             }

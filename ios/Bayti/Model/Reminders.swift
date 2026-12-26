@@ -214,7 +214,7 @@ struct ReminderSettings: View {
                     line { Toggle("Events", isOn: $reminders.settings.events) }; RowDivider(inset: 0)
                     line { Toggle("Tasks", isOn: $reminders.settings.chores) }; RowDivider(inset: 0)
                     if home.role.canEditMoney { line { Toggle("Documents that expire", isOn: $reminders.settings.documents) }; RowDivider(inset: 0) }
-                    line { DatePicker("Morning reminders at", selection: morning, displayedComponents: .hourAndMinute) }
+                    line { DateLine(title: "Morning reminders at", date: morning, parts: .hourAndMinute) }
                 } else {
                     BigButton(title: reminders.status == .denied ? "Turn on in Settings" : "Turn on reminders", kind: .quiet) {
                         if reminders.status == .denied { openURL(URL(string: UIApplication.openNotificationSettingsURLString)!) } else { Task { await reminders.turnOn() } }

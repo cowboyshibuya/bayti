@@ -5,18 +5,24 @@ import SwiftUI
 /// Bayti's colours: warm near-black and warm white, with one orange glow.
 /// Nonisolated: SwiftUI resolves dynamic colours on its render thread while animating.
 nonisolated extension Color {
-    init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
+    init(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32) {
+        self.init(uiColor: UIColor { @Sendable traits in
+            traits.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light).withAlphaComponent(lightAlpha)
+        })
     }
     static let page = Color(light: 0xFBFAF8, dark: 0x050403)
     static let surface = Color(light: 0xFFFFFF, dark: 0x171613)
-    /// Fields and quiet buttons.
-    static let well = Color(light: 0xF1EFEB, dark: 0x262420)
-    /// The raised part of a segmented control.
+    /// Fields and quiet buttons on a white sheet or card.
+    static let well = Color(light: 0xF4F4F5, dark: 0x262420)
+    /// Controls straight on the page. White in light mode, because any grey turns muddy over the glow.
+    static let control = Color(light: 0xFFFFFF, dark: 0x262420)
+    /// Date buttons on a tinted card.
     static let raised = Color(light: 0xFFFFFF, dark: 0x45413A)
-    static let hairline = Color(light: 0xE9E6E0, dark: 0x2A2824)
+    /// The chosen part of a segmented control, which is white in light mode.
+    static let chosen = Color(light: 0xECECEE, dark: 0x45413A)
+    static let hairline = Color(light: 0x000000, lightAlpha: 0.07, dark: 0x2A2824)
     static let ink = Color(light: 0x12110F, dark: 0xF3F1ED)
-    static let inkSoft = Color(light: 0x68655F, dark: 0xA3A099)
+    static let inkSoft = Color(light: 0x66666B, dark: 0xA3A099)
     /// Text on an ink button.
     static let onInk = Color(light: 0xFFFFFF, dark: 0x12110F)
     /// The glow's orange, dark enough for text on light.

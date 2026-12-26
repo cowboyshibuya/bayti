@@ -44,7 +44,7 @@ struct EventForm: View {
             FormCard {
                 Toggle("All day", isOn: $allDay.animation(.morph)).frame(minHeight: 54)
                 Divider()
-                DatePicker("Starts", selection: $start, displayedComponents: parts).frame(minHeight: 54)
+                DateLine(title: "Starts", date: $start, parts: parts).frame(minHeight: 54)
                     .onChange(of: start) { old, new in
                         // Moving the start keeps the length.
                         end = end?.addingTimeInterval(new.timeIntervalSince(old))
